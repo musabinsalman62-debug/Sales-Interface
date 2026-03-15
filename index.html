@@ -1,0 +1,3040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Best Solar & Batteries — Field Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Geist+Mono:wght@400;700&family=Geist:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #080f1c;
+  --surface:   #0d1a2e;
+  --surface2:  #112038;
+  --surface3:  #162845;
+  --green:     #00d68f;
+  --green-dim: rgba(0,214,143,0.12);
+  --green-glow:rgba(0,214,143,0.22);
+  --amber:     #f5a623;
+  --amber-dim: rgba(245,166,35,0.12);
+  --red:       #ff5c5c;
+  --red-dim:   rgba(255,92,92,0.1);
+  --blue:      #4db8ff;
+  --text:      #e8edf5;
+  --text-2:    #8fa3c0;
+  --text-3:    #4a6080;
+  --border:    rgba(255,255,255,0.07);
+  --border2:   rgba(255,255,255,0.12);
+  --radius:    16px;
+  --radius-sm: 10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;-webkit-tap-highlight-color:transparent;}
+
+/* subtle dot grid bg */
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(rgba(0,214,143,0.04) 1px,transparent 1px);background-size:28px 28px;pointer-events:none;z-index:0;}
+
+.app{max-width:680px;margin:0 auto;padding:0 0 100px;position:relative;z-index:1;}
+
+/* ── HEADER ── */
+.header{background:rgba(8,15,28,0.95);border-bottom:1px solid var(--border);padding:16px 20px 0;position:sticky;top:0;z-index:200;backdrop-filter:blur(24px);}
+.header-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand-mark{width:34px;height:34px;background:linear-gradient(135deg,var(--green),#00a86b);border-radius:9px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 16px var(--green-glow);}
+.brand-mark svg{width:18px;height:18px;}
+.brand-name{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:800;letter-spacing:0.3px;line-height:1.1;}
+.brand-sub{font-size:9px;font-weight:500;color:var(--green);letter-spacing:2px;text-transform:uppercase;opacity:0.8;}
+.ver{font-size:9px;font-weight:600;color:var(--text-3);letter-spacing:1px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 10px;}
+
+/* customer bar */
+.cust-bar{padding:0 0 14px;}
+.cust-wrap{display:flex;align-items:center;gap:10px;background:var(--green-dim);border:1px solid rgba(0,214,143,0.2);border-radius:12px;padding:9px 14px;}
+.cust-label{font-size:9px;font-weight:700;letter-spacing:1.5px;color:var(--green);text-transform:uppercase;white-space:nowrap;}
+.cust-input{background:none;border:none;color:var(--text);font-family:'Inter',sans-serif;font-size:13px;font-weight:600;padding:0;width:100%;}
+.cust-input::placeholder{color:var(--text-3);font-weight:400;}
+.cust-input:focus{outline:none;}
+
+/* tabs */
+.tabs{display:flex;gap:0;overflow-x:auto;scrollbar-width:none;position:relative;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex:0 0 auto;padding:11px 16px;font-size:11px;font-weight:600;letter-spacing:0.5px;color:var(--text-3);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;transition:color .25s;white-space:nowrap;font-family:'Inter',sans-serif;}
+.tab.active{color:var(--green);}
+.tab-indicator{position:absolute;bottom:0;height:2px;background:var(--green);border-radius:2px 2px 0 0;transition:left 0.38s cubic-bezier(0.4,0,0.2,1),width 0.38s cubic-bezier(0.4,0,0.2,1);pointer-events:none;}
+
+/* ── PANELS — smooth slide ── */
+.panels-viewport{overflow:hidden;position:relative;}
+.panels-track{display:flex;transition:transform 0.42s cubic-bezier(0.4,0,0.2,1);will-change:transform;}
+.panel{flex:0 0 100%;width:100%;min-width:100%;padding:16px;box-sizing:border-box;display:block;opacity:1;}
+
+
+
+/* ── CARDS ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:12px;}
+.card-header{font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--text-2);text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.card-header::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* ── INPUTS ── */
+label,.lbl{font-size:10px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:6px;}
+select,input[type="number"],input[type="text"]{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:'Inter',sans-serif;font-size:14px;font-weight:500;padding:11px 13px;width:100%;transition:border-color .2s;}
+select:focus,input:focus{outline:none;border-color:rgba(0,214,143,0.4);}
+select option{background:var(--surface2);}
+input[type="number"].sm{width:70px;text-align:center;padding:9px 8px;}
+.field{margin-bottom:12px;}
+.field-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px;font-weight:500;}
+.field-row:last-child{border-bottom:none;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+
+/* ── SEASON BTNS ── */
+.season-row{display:flex;gap:8px;margin-top:4px;}
+.s-btn{flex:1;padding:9px 4px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface2);color:var(--text-3);font-size:10px;font-weight:600;cursor:pointer;letter-spacing:.5px;transition:all .2s;font-family:'Inter',sans-serif;}
+.s-btn.active{border-color:var(--green);background:var(--green-dim);color:var(--green);}
+
+/* ── ENERGY FLOW ── */
+.flow-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 18px;margin-bottom:12px;overflow:hidden;}
+.flow-label{font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;color:var(--text-2);text-transform:uppercase;margin-bottom:18px;display:flex;align-items:center;gap:8px;}
+.flow-label::after{content:'';flex:1;height:1px;background:var(--border);}
+.flow-label .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);}
+
+/* nodes */
+.flow-nodes{display:flex;align-items:flex-start;gap:0;overflow:hidden;}
+.flow-node{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:0;position:relative;z-index:1;}
+.node-icon{width:54px;height:54px;border-radius:14px;background:var(--surface2);border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;position:relative;transition:all .4s;flex-shrink:0;}
+.node-icon svg{width:24px;height:24px;}
+.node-icon.lit{border-color:var(--green);box-shadow:0 0 0 3px var(--green-glow),0 0 20px var(--green-glow);}
+.node-icon.lit-amber{border-color:var(--amber);box-shadow:0 0 0 3px var(--amber-dim),0 0 20px var(--amber-dim);}
+.node-icon.lit-blue{border-color:var(--blue);box-shadow:0 0 0 3px rgba(77,184,255,0.15),0 0 20px rgba(77,184,255,0.15);}
+.node-val{font-size:11px;font-weight:700;color:var(--text);margin-top:7px;text-align:center;white-space:nowrap;}
+.node-lbl{font-size:8px;font-weight:600;color:var(--text-3);letter-spacing:.8px;text-transform:uppercase;margin-top:2px;text-align:center;}
+.flow-connector{flex:1;min-width:18px;max-width:44px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:27px;}
+
+/* battery fill indicator */
+.bat-shell{width:30px;height:54px;border:2px solid var(--border2);border-radius:6px;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:3px;margin:4px auto 0;transition:border-color .4s;overflow:hidden;}
+.bat-shell::before{content:'';position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:12px;height:5px;background:var(--border2);border-radius:2px 2px 0 0;transition:background .4s;}
+.bat-fill{width:100%;border-radius:2px;transition:height .6s ease,background .4s;}
+.bat-pct{font-size:9px;font-weight:700;text-align:center;margin-top:4px;letter-spacing:.5px;}
+
+/* animated arrow connectors */
+.conn-track{width:100%;height:2.5px;background:var(--border);border-radius:2px;position:relative;overflow:hidden;}
+.conn-track.active-flow{background:rgba(0,214,143,0.2);}
+.conn-track.active-flow::after{content:'';position:absolute;top:0;left:-60%;width:60%;height:100%;background:linear-gradient(90deg,transparent,var(--green),transparent);animation:flowPulse 1.4s linear infinite;border-radius:2px;}
+.conn-track.reverse-flow{background:rgba(77,184,255,0.2);}
+.conn-track.reverse-flow::after{content:'';position:absolute;top:0;left:100%;width:60%;height:100%;background:linear-gradient(90deg,transparent,var(--blue),transparent);animation:flowReverse 1.4s linear infinite;border-radius:2px;}
+@keyframes flowPulse{0%{left:-60%;}100%{left:100%;}}
+@keyframes flowReverse{0%{left:100%;}100%{left:-60%;}}
+.conn-arrow{font-size:9px;color:var(--text-3);margin-top:3px;transition:color .3s;line-height:1;}
+.conn-arrow.fwd{color:var(--green);}
+.conn-arrow.rev{color:var(--blue);}
+
+/* daily financials */
+.fin-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px;font-weight:500;}
+.fin-row:last-child{border-bottom:none;}
+.monthly-bill{background:linear-gradient(135deg,var(--surface2),var(--surface3));border:1px solid rgba(0,214,143,0.25);border-radius:14px;padding:20px;text-align:center;margin-top:12px;}
+.bill-lbl{font-size:9px;font-weight:700;letter-spacing:2px;color:var(--text-3);text-transform:uppercase;margin-bottom:6px;}
+.bill-amt{font-family:'Space Grotesk',sans-serif;font-size:42px;font-weight:700;color:var(--green);letter-spacing:-1.5px;}
+
+/* ── PRICING ── */
+.mode-row{display:flex;gap:6px;margin-bottom:14px;}
+.mode-btn{flex:1;padding:10px 6px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface2);color:var(--text-3);font-size:11px;font-weight:600;cursor:pointer;text-align:center;transition:all .2s;font-family:'Inter',sans-serif;letter-spacing:.3px;}
+.mode-btn.active{border-color:var(--green);background:var(--green-dim);color:var(--green);}
+
+/* extras multi-select */
+.multi-select{min-height:110px;border-radius:var(--radius-sm);}
+optgroup{font-size:10px;}
+
+/* extra toggle buttons */
+.extra-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+.extra-btn{padding:12px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface2);color:var(--text-3);font-size:11px;font-weight:600;cursor:pointer;text-align:center;transition:all .2s;font-family:'Inter',sans-serif;}
+.extra-btn.active{border-color:var(--green);background:var(--green-dim);color:var(--green);}
+
+/* price reveal */
+.price-reveal{background:linear-gradient(160deg,var(--surface3) 0%,var(--surface) 100%);border:1.5px solid rgba(0,214,143,0.35);border-radius:20px;padding:28px 22px 24px;text-align:center;margin:14px 0;position:relative;overflow:hidden;box-shadow:0 0 40px rgba(0,214,143,0.08);}
+.price-reveal::before{content:'';position:absolute;top:-40%;left:-20%;width:140%;height:140%;background:radial-gradient(ellipse at 60% 40%,rgba(0,214,143,0.05) 0%,transparent 65%);pointer-events:none;}
+.pr-label{font-size:9px;font-weight:600;letter-spacing:2px;color:var(--text-3);text-transform:uppercase;margin-bottom:8px;}
+.pr-book{font-size:17px;color:var(--red);text-decoration:line-through;font-weight:500;opacity:.6;margin-bottom:2px;}
+.pr-net{font-family:'Space Grotesk',sans-serif;font-size:64px;font-weight:700;color:var(--green);letter-spacing:-3px;line-height:1;margin:2px 0 6px;transition:all .3s;}
+.pr-disc{font-size:11px;color:var(--green);font-weight:500;margin-top:2px;opacity:.8;letter-spacing:.2px;}
+.pr-weekly{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:600;color:var(--text-2);margin-top:12px;letter-spacing:-.3px;}
+@keyframes pricePop{0%{transform:scale(1);}50%{transform:scale(1.03);}100%{transform:scale(1);}}
+.price-pop{animation:pricePop .3s ease;}
+
+/* rebate inputs */
+.rebate-row{display:flex;align-items:center;gap:10px;}
+.rebate-input{width:80px !important;text-align:center;font-size:17px !important;font-weight:700 !important;color:var(--green) !important;}
+.rebate-display{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px 13px;}
+.rebate-display-lbl{font-size:8px;font-weight:700;letter-spacing:1px;color:var(--text-3);text-transform:uppercase;margin-bottom:2px;}
+.rebate-display-val{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:var(--green);}
+.rebate-display-val.amber{color:var(--amber);}
+
+/* smart buyer protection */
+.protect-row{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid var(--border);}
+.protect-row:last-child{border-bottom:none;}
+.protect-icon{width:36px;height:36px;flex:0 0 auto;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;background:var(--surface2);}
+.protect-body{flex:1;}
+.protect-title{font-size:13px;font-weight:600;margin-bottom:3px;}
+.protect-desc{font-size:11px;color:var(--text-2);line-height:1.55;}
+.protect-val{font-size:11px;font-weight:700;color:var(--green);margin-top:4px;}
+.protect-total{background:var(--green-dim);border:1px solid rgba(0,214,143,0.25);border-radius:12px;padding:14px 16px;margin-top:14px;display:flex;align-items:center;justify-content:space-between;}
+.pt-label{font-size:10px;font-weight:600;color:var(--text-2);}
+.pt-val{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:800;color:var(--green);}
+
+/* ── COMPARE ── */
+.comp-box{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:14px 10px;text-align:center;}
+.comp-box.highlight{border-color:rgba(0,214,143,0.3);background:var(--green-dim);}
+.comp-lbl{font-size:9px;font-weight:600;letter-spacing:1px;color:var(--text-3);text-transform:uppercase;margin-bottom:6px;}
+.comp-val{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;letter-spacing:-0.5px;line-height:1.1;}
+.comp-sub{font-size:9px;color:var(--text-3);margin-top:5px;line-height:1.4;}
+.diff-bar{border-radius:12px;padding:12px 16px;text-align:center;margin-top:10px;display:none;}
+.diff-lbl{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;}
+.diff-amt{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;margin-left:8px;letter-spacing:-.5px;}
+.lifestyle-box{border-radius:14px;padding:16px;margin-top:12px;display:none;}
+.lifestyle-nums{display:flex;justify-content:space-around;}
+.lifestyle-item{text-align:center;}
+.lifestyle-num{font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:700;letter-spacing:-1px;}
+.equity-stat{background:var(--green-dim);border:1px solid rgba(0,214,143,0.2);border-left:3px solid var(--green);border-radius:12px;padding:14px;margin-top:12px;}
+.equity-gain{font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:700;color:var(--green);letter-spacing:-1px;}
+
+/* ── FINALISATION ── */
+.fin-card{background:var(--surface);border:1.5px solid rgba(0,214,143,0.3);border-radius:var(--radius);padding:22px;box-shadow:0 0 30px rgba(0,214,143,0.06);}
+.fin-q{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:800;text-align:center;margin-bottom:8px;line-height:1.25;}
+.fin-sub{font-size:12px;color:var(--text-2);text-align:center;line-height:1.6;margin-bottom:22px;}
+.choice-row{display:grid;grid-template-columns:1fr 2fr;gap:10px;}
+.btn-yes{background:linear-gradient(135deg,var(--green),#00a86b);color:#fff;border:none;border-radius:14px;padding:17px;font-weight:700;font-size:14px;cursor:pointer;font-family:'Inter',sans-serif;box-shadow:0 4px 20px rgba(0,214,143,0.3);transition:all .2s;}
+.btn-yes:hover{transform:translateY(-1px);box-shadow:0 6px 26px rgba(0,214,143,0.4);}
+.btn-no{background:var(--surface2);color:var(--text-3);border:1px solid var(--border);border-radius:14px;padding:17px;font-weight:600;font-size:14px;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s;}
+.feedback-area{display:none;margin-top:20px;padding-top:20px;border-top:1px solid var(--border);animation:fadeUp .3s ease;}
+.back-btn{background:none;border:1px solid var(--border);border-radius:8px;color:var(--text-3);font-size:11px;font-weight:600;padding:7px 13px;cursor:pointer;font-family:'Inter',sans-serif;margin-bottom:16px;}
+.concerns-title{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;text-align:center;margin-bottom:16px;color:var(--text);}
+.obj-btn{background:var(--surface2);color:var(--text);padding:13px 15px;border-radius:10px;margin-bottom:8px;font-size:12px;font-weight:600;border:1px solid var(--border);width:100%;text-align:left;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s;}
+.obj-btn:hover{border-color:rgba(0,214,143,0.3);color:var(--green);}
+.rebuttal-box{display:none;background:var(--surface2);border:1px solid rgba(0,214,143,0.2);border-left:3px solid var(--green);padding:15px;border-radius:10px;font-size:12px;line-height:1.65;margin:6px 0 16px;animation:fadeUp .25s ease;color:var(--text-2);}
+.rebuttal-box p{margin-bottom:8px;}
+.rebuttal-box p:last-child{margin-bottom:0;}
+.rebuttal-cta{background:linear-gradient(135deg,var(--green),#00a86b);color:#fff;border:none;border-radius:10px;padding:12px;font-weight:700;font-size:12px;cursor:pointer;font-family:'Inter',sans-serif;width:100%;margin-top:10px;transition:all .2s;}
+.congrats-text{font-size:13px;line-height:1.65;color:var(--text-2);text-align:center;padding:16px;background:var(--green-dim);border-radius:12px;border:1px solid rgba(0,214,143,0.2);margin-bottom:14px;}
+.final-cta{background:linear-gradient(135deg,var(--green),#00a86b);color:#fff;padding:18px;border-radius:14px;width:100%;font-weight:700;font-size:14px;border:none;cursor:pointer;font-family:'Inter',sans-serif;box-shadow:0 4px 20px rgba(0,214,143,0.25);letter-spacing:.3px;transition:all .2s;margin-bottom:8px;display:block;text-align:center;}
+.secondary-cta{background:none;border:1px solid var(--border);color:var(--text-3);padding:13px;border-radius:12px;width:100%;font-weight:600;font-size:12px;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s;}
+.sleep-msg{display:none;font-size:12px;margin-top:12px;color:var(--amber);line-height:1.6;background:var(--amber-dim);border:1px solid rgba(245,166,35,0.2);border-radius:12px;padding:14px;}
+
+/* ── MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);backdrop-filter:blur(8px);z-index:999;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:var(--surface);border:1px solid rgba(0,214,143,0.3);border-radius:20px;padding:28px 22px;max-width:420px;width:100%;animation:fadeUp .3s ease;}
+.modal-icon{font-size:36px;text-align:center;margin-bottom:10px;}
+.modal-title{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:800;color:var(--green);text-align:center;margin-bottom:5px;}
+.modal-sub{font-size:11px;color:var(--text-3);text-align:center;line-height:1.6;margin-bottom:18px;}
+.modal-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;font-weight:500;}
+.modal-row:last-of-type{border-bottom:none;}
+.modal-row-lbl{color:var(--text-3);}
+.modal-row-val{font-weight:700;text-align:right;}
+.modal-actions{display:flex;gap:8px;margin-top:18px;}
+.modal-primary{flex:2;background:linear-gradient(135deg,var(--green),#00a86b);color:#fff;border:none;border-radius:12px;padding:13px;font-weight:700;font-size:12px;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s;}
+.modal-secondary{flex:1;background:var(--surface2);color:var(--text-3);border:1px solid var(--border);border-radius:12px;padding:13px;font-weight:600;font-size:11px;cursor:pointer;font-family:'Inter',sans-serif;}
+
+/* ── PDF REPORT ── */
+.pdf-report{display:none;font-family:'Inter',Arial,sans-serif;background:#080f1c;color:#e8edf5;padding:36px;max-width:800px;margin:0 auto;}
+
+/* ── MISC ── */
+.rank-bar{background:var(--surface2);border-radius:12px;padding:12px;display:flex;justify-content:space-around;margin-top:14px;border:1px solid var(--border);}
+.rank-item{text-align:center;font-size:9px;font-weight:600;line-height:1.5;color:var(--text-3);}
+.rank-item strong{display:block;color:var(--green);font-size:13px;}
+.stamp{text-align:center;font-size:8px;font-weight:500;color:var(--text-3);padding:22px 16px;letter-spacing:2px;text-transform:uppercase;opacity:.4;}
+
+@media(min-width:600px){.app{padding-bottom:50px;}.header{padding:20px 28px 0;}.panel{padding:20px 24px;}.pr-net{font-size:72px;}.bill-amt{font-size:50px;}.bill-amt{font-size:50px;}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-row">
+    <div class="brand">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">Best Solar & Batteries</div>
+          <div class="brand-sub">Solar Suite</div>
+        </div>
+      </div>
+    </div>
+    <div class="ver">Solar Suite</div>
+  </div>
+  <div class="cust-bar">
+    <div class="cust-wrap">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00d68f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span class="cust-label">Client</span>
+      <input type="text" class="cust-input" id="customerName" placeholder="Enter customer name…">
+    </div>
+  </div>
+  <div class="tabs" id="tabsRow" style="display:flex;align-items:center;position:relative;">
+    <button id="navPrev" onclick="navigateTab(-1)" style="flex:0 0 auto;background:none;border:none;color:var(--text-3);font-size:16px;padding:8px 10px 8px 4px;cursor:pointer;opacity:0.2;transition:opacity .2s;" aria-label="Previous tab">‹</button>
+    <button class="tab active" onclick="switchTab(0)" style="color:var(--amber);">⚡ My Day</button>
+    <button class="tab" onclick="switchTab(1)">Dashboard</button>
+    <button class="tab" onclick="switchTab(2)">Pricing</button>
+    <button class="tab" onclick="switchTab(3)">Compare</button>
+    <button class="tab" onclick="switchTab(4)">Finalisation</button>
+    <button id="navNext" onclick="navigateTab(1)" style="flex:0 0 auto;background:none;border:none;color:var(--text-3);font-size:16px;padding:8px 4px 8px 10px;cursor:pointer;transition:opacity .2s;" aria-label="Next tab">›</button>
+    <div class="tab-indicator" id="tabIndicator"></div>
+  </div>
+</div>
+
+<div class="panels-viewport">
+<div class="panels-track" id="panelsTrack">
+
+<!-- ══════════ MY DAY ══════════ -->
+<div id="tab-myday" class="panel active">
+<style>
+/* ── MY DAY STYLES ── */
+.wd-hero{background:linear-gradient(160deg,#0d1e38,#07121f);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:18px;margin-bottom:10px;position:relative;overflow:hidden;}
+.wd-hero::before{content:'';position:absolute;top:-30px;right:-30px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(77,184,255,.12),transparent 70%);}
+.wd-greet{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:800;margin-bottom:2px;}
+.wd-greet span{color:var(--amber);}
+.wd-date{font-size:10px;color:var(--text-2);margin-bottom:12px;}
+.wd-main{display:flex;justify-content:space-between;align-items:flex-end;}
+.wd-temp{font-family:'Space Grotesk',sans-serif;font-size:48px;font-weight:700;color:var(--text);line-height:1;}
+.wd-cond{font-size:12px;font-weight:600;color:var(--text);margin-bottom:2px;}
+.wd-detail{font-size:10px;color:var(--text-2);}
+.wd-rain{margin-top:10px;padding:7px 10px;background:rgba(255,92,92,.1);border:1px solid rgba(255,92,92,.25);border-radius:8px;font-size:10px;font-weight:600;color:var(--red);display:none;}
+.wd-rain.show{display:block;}
+.wd-clear{margin-top:10px;padding:7px 10px;background:var(--green-dim);border:1px solid rgba(0,214,143,.2);border-radius:8px;font-size:10px;font-weight:600;color:var(--green);}
+
+.streak-row{display:flex;align-items:center;gap:6px;margin-bottom:10px;font-size:11px;font-weight:700;color:var(--amber);}
+.streak-pill{background:var(--amber-dim);border:1px solid rgba(245,166,35,.3);border-radius:100px;padding:4px 10px;}
+
+.well-strip{display:flex;gap:6px;margin-bottom:10px;}
+.well-card{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 8px;text-align:center;cursor:pointer;transition:all .2s;}
+.well-card.done{background:var(--green-dim);border-color:rgba(0,214,143,.25);}
+.well-card.warn{background:var(--amber-dim);border-color:rgba(245,166,35,.3);}
+.well-ico{font-size:18px;margin-bottom:3px;}
+.well-lbl{font-size:8px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text-2);}
+.well-card.done .well-lbl{color:var(--green);}
+.well-card.warn .well-lbl{color:var(--amber);}
+
+.md-section{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text-3);margin-bottom:8px;margin-top:4px;}
+
+/* ══ WEEK STATS STRIP ══ */
+.week-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;margin-bottom:12px;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.ws-item{padding:12px 10px;text-align:center;border-right:1px solid var(--border);position:relative;}
+.ws-item:last-child{border-right:none;}
+.ws-val{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:var(--amber);line-height:1;margin-bottom:3px;}
+.ws-lbl{font-size:8px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text-3);}
+.ws-accent{position:absolute;top:0;left:0;right:0;height:2px;border-radius:0;}
+
+/* ══ EARNINGS CARD ══ */
+.earn-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:12px;}
+.earn-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 0;}
+.earn-title{font-size:11px;font-weight:800;color:var(--text);letter-spacing:.2px;}
+.earn-live{display:flex;align-items:center;gap:4px;font-size:9px;font-weight:700;color:var(--green);letter-spacing:1px;}
+.earn-live::before{content:'';width:5px;height:5px;background:var(--green);border-radius:50%;box-shadow:0 0 0 2px rgba(0,214,143,.2);animation:livep 2s infinite;}
+@keyframes livep{0%,100%{box-shadow:0 0 0 2px rgba(0,214,143,.2);}50%{box-shadow:0 0 0 5px rgba(0,214,143,.06);}}
+@keyframes shimmer{0%{transform:translateX(-100%);}100%{transform:translateX(400%);}}
+
+/* big today number */
+.earn-hero{padding:10px 14px 12px;display:flex;align-items:flex-end;gap:6px;border-bottom:1px solid var(--border);}
+.earn-hero-amount{font-family:'Space Grotesk',sans-serif;font-size:36px;font-weight:700;color:var(--green);line-height:1;}
+.earn-hero-label{font-size:10px;color:var(--text-2);font-weight:600;padding-bottom:4px;flex:1;}
+.earn-hero-potential{text-align:right;padding-bottom:4px;}
+.earn-hero-pot-val{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;color:var(--amber);line-height:1;}
+.earn-hero-pot-lbl{font-size:9px;color:var(--text-3);font-weight:600;margin-top:1px;}
+
+/* bottom row — week + month */
+.earn-row{display:grid;grid-template-columns:1fr 1fr;gap:0;}
+.earn-cell{padding:10px 14px;border-right:1px solid var(--border);}
+.earn-cell:last-child{border-right:none;}
+.earn-cell-lbl{font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-3);margin-bottom:4px;}
+.earn-cell-val{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;line-height:1;}
+.earn-cell-sub{font-size:10px;color:var(--text-3);margin-top:2px;}
+
+/* ══ CLOSES PER DAY CHART ══ */
+.closes-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:12px;}
+.closes-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 10px;}
+.closes-title{font-size:11px;font-weight:800;color:var(--text);}
+.closes-meta{font-size:10px;font-weight:700;color:var(--text-2);}
+.closes-chart{padding:0 14px 4px;display:flex;align-items:flex-end;gap:6px;height:72px;}
+.cc-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.cc-bar-wrap{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;}
+.cc-bar{width:100%;border-radius:5px 5px 0 0;transition:height .4s ease;position:relative;min-height:4px;}
+.cc-bar.done{background:linear-gradient(180deg,var(--green),rgba(0,214,143,.5));}
+.cc-bar.today{background:linear-gradient(180deg,var(--amber),rgba(245,166,35,.5));animation:bar-pulse 2s ease-in-out infinite;}
+@keyframes bar-pulse{0%,100%{opacity:1;}50%{opacity:.7;}}
+.cc-bar.future{background:var(--border);opacity:.5;}
+.cc-bar-val{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:700;white-space:nowrap;}
+.cc-bar.done .cc-bar-val{color:var(--green);}
+.cc-bar.today .cc-bar-val{color:var(--amber);}
+.cc-lbl{font-size:8px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text-3);padding-bottom:6px;}
+.cc-lbl.today{color:var(--amber);}
+.cc-lbl.done{color:var(--green);}
+
+/* progress ring */
+.prog-wrap-md{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px;}
+.prog-outer-md{position:relative;flex-shrink:0;}
+.prog-center-md{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.prog-pct-md{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;color:var(--text);line-height:1;}
+.prog-lbl-md{font-size:8px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text-3);margin-top:2px;}
+.prog-stats-md{flex:1;display:flex;flex-direction:column;gap:7px;}
+.ps-row{display:flex;align-items:center;justify-content:space-between;}
+.ps-lbl{font-size:10px;color:var(--text-2);font-weight:500;}
+.ps-val{font-size:11px;font-weight:700;}
+.ps-bar{height:3px;background:var(--border);border-radius:2px;margin-top:3px;}
+.ps-fill{height:100%;border-radius:2px;}
+
+/* appointment cards */
+.md-appt{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;position:relative;overflow:hidden;}
+.md-appt::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:2px 0 0 2px;}
+.md-appt.current::before{background:var(--green);}
+.md-appt.pending::before{background:var(--amber);}
+.md-appt.called::before{background:var(--blue);}
+.md-appt.done-appt::before{background:var(--text-3);}
+.md-appt-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:5px;}
+.md-appt-name{font-size:13px;font-weight:700;}
+.md-appt-time{font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;padding:3px 7px;border-radius:4px;}
+.md-appt-time.morning{background:var(--amber-dim);color:var(--amber);}
+.md-appt-time.afternoon{background:rgba(77,184,255,.12);color:var(--blue);}
+.md-appt-suburb{font-size:10px;color:var(--text-2);margin-bottom:6px;}
+.md-appt-actions{display:flex;gap:6px;align-items:center;}
+.call-btn{display:flex;align-items:center;gap:5px;background:var(--green-dim);border:1px solid rgba(0,214,143,.25);border-radius:8px;padding:6px 10px;font-size:10px;font-weight:700;color:var(--green);text-decoration:none;cursor:pointer;transition:all .2s;}
+.call-btn:active{transform:scale(.95);}
+.log-btn{font-size:10px;font-weight:600;color:var(--text-3);background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 10px;cursor:pointer;}
+.call-status{font-size:10px;font-weight:600;color:var(--text-2);flex:1;}
+.call-status.connected{color:var(--green);}
+.call-status.no-answer{color:var(--red);}
+.call-status.vm{color:var(--amber);}
+
+/* post-call prompt */
+.call-prompt{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;margin-top:8px;animation:fadeUp .25s ease;}
+.cp-title{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text-2);margin-bottom:8px;}
+.cp-opts{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
+.cp-opt{padding:5px 10px;border-radius:7px;font-size:10px;font-weight:700;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text-2);transition:all .2s;}
+.cp-opt.sel{border-color:rgba(0,214,143,.4);background:var(--green-dim);color:var(--green);}
+.cp-opt.sel.no{border-color:rgba(255,92,92,.4);background:var(--red-dim);color:var(--red);}
+.cp-opt.sel.vm{border-color:rgba(245,166,35,.4);background:var(--amber-dim);color:var(--amber);}
+.cp-notes{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:7px;color:var(--text);font-family:'Inter',sans-serif;font-size:11px;padding:7px 9px;margin-bottom:8px;outline:none;resize:none;}
+.cp-notes:focus{border-color:rgba(0,214,143,.4);}
+.cp-done{width:100%;padding:9px;background:linear-gradient(135deg,var(--green),#00a86b);border:none;border-radius:8px;color:#fff;font-weight:700;font-size:11px;cursor:pointer;}
+
+/* coach */
+.coach-wrap{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;}
+.coach-hdr{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.coach-av{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--amber),var(--amber-dim));border:1px solid rgba(245,166,35,.4);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.coach-nm{font-size:11px;font-weight:700;color:var(--text);}
+.coach-sb{font-size:9px;color:var(--text-3);}
+.coach-msg{background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:10px 11px;font-size:11px;color:var(--text-2);line-height:1.6;margin-bottom:8px;}
+.coach-msg strong{color:var(--amber);}
+.coach-typing-row{display:none;align-items:center;gap:5px;padding:9px 11px;background:var(--surface2);border:1px solid var(--border);border-radius:9px;margin-bottom:8px;}
+.tdot{width:5px;height:5px;background:var(--text-3);border-radius:50%;animation:td 1.2s ease-in-out infinite;}
+.tdot:nth-child(2){animation-delay:.2s;}.tdot:nth-child(3){animation-delay:.4s;}
+@keyframes td{0%,80%,100%{transform:scale(.6);}40%{transform:scale(1.1);background:var(--amber);}}
+.coach-irow{display:flex;gap:6px;}
+.coach-inp{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 11px;font-family:'Inter',sans-serif;font-size:11px;color:var(--text);outline:none;}
+.coach-inp:focus{border-color:rgba(245,166,35,.4);}
+.coach-inp::placeholder{color:var(--text-3);}
+.coach-snd{width:32px;height:32px;background:linear-gradient(135deg,var(--amber),#c97f10);border:none;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── EXPANDABLE SECTIONS ── */
+.expand-section{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:10px;}
+.expand-header{display:flex;align-items:center;gap:10px;padding:14px 14px;cursor:pointer;transition:background .2s;user-select:none;}
+.expand-header:active{background:var(--surface2);}
+.expand-header-ico{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.expand-header-ico.amber{background:var(--amber-dim);border:1px solid rgba(245,166,35,.25);}
+.expand-header-ico.green{background:var(--green-dim);border:1px solid rgba(0,214,143,.25);}
+.expand-header-text{flex:1;}
+.expand-header-title{font-size:13px;font-weight:800;color:var(--text);line-height:1;margin-bottom:2px;}
+.expand-header-sub{font-size:10px;color:var(--text-2);}
+.expand-header-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.expand-header-val{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;}
+.expand-header-val.amber{color:var(--amber);}
+.expand-header-val.green{color:var(--green);}
+.expand-chevron{font-size:12px;color:var(--text-3);transition:transform .25s ease;}
+.expand-chevron.open{transform:rotate(180deg);}
+.expand-body{max-height:0;overflow:hidden;transition:max-height .35s cubic-bezier(0.4,0,0.2,1);}
+.expand-body.open{max-height:2000px;}
+.expand-divider{height:1px;background:var(--border);margin:0 14px;}
+.expand-inner{padding:12px 14px 14px;}
+
+/* improved leave card inside expand */
+.leave-detail-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.05);}
+.leave-detail-row:last-child{border-bottom:none;}
+.ldr-ico{font-size:14px;width:20px;text-align:center;flex-shrink:0;}
+.ldr-txt{flex:1;font-size:11px;color:var(--text-2);line-height:1.4;}
+.ldr-val{font-family:'Space Grotesk',monospace;font-size:12px;font-weight:700;color:var(--amber);}
+
+/* schedule count badges */
+.sched-count-strip{display:flex;gap:6px;padding:0 14px 12px;}
+.scc-item{flex:1;text-align:center;padding:8px 6px;border-radius:8px;}
+.scc-item.done{background:var(--green-dim);border:1px solid rgba(0,214,143,.2);}
+.scc-item.next{background:var(--amber-dim);border:1px solid rgba(245,166,35,.2);}
+.scc-item.upcoming{background:var(--surface2);border:1px solid var(--border);}
+.scc-val{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;line-height:1;}
+.scc-item.done .scc-val{color:var(--green);}
+.scc-item.next .scc-val{color:var(--amber);}
+.scc-item.upcoming .scc-val{color:var(--text-2);}
+.scc-lbl{font-size:8px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-top:2px;}
+.scc-item.done .scc-lbl{color:var(--green);}
+.scc-item.next .scc-lbl{color:var(--amber);}
+/* ══════════════════════════════
+   CLEAN SCHEDULE CARDS v2
+══════════════════════════════ */
+
+/* wrapper */
+.sched-wrap{margin-bottom:12px;}
+
+/* header card — collapsible */
+.sched-hdr-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:12px;}
+.sched-hdr-btn{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;user-select:none;width:100%;background:none;border:none;text-align:left;transition:background .15s;}
+.sched-hdr-btn:active{background:var(--surface2);}
+.sched-hdr-ico{width:38px;height:38px;background:linear-gradient(135deg,var(--amber-dim),rgba(245,166,35,.04));border:1px solid rgba(245,166,35,.22);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.sched-hdr-text{flex:1;}
+.sched-hdr-title{font-size:14px;font-weight:800;color:var(--text);line-height:1.1;margin-bottom:2px;}
+.sched-hdr-sub{font-size:10px;color:var(--text-2);}
+.sched-hdr-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.sched-done-badge{font-size:10px;font-weight:700;padding:4px 10px;border-radius:100px;background:var(--green-dim);color:var(--green);border:1px solid rgba(0,214,143,.2);white-space:nowrap;}
+.sched-chev{width:20px;height:20px;border-radius:6px;background:rgba(255,255,255,.04);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--text-3);transition:transform .25s ease;flex-shrink:0;}
+.sched-chev.open{transform:rotate(180deg);}
+
+/* progress bar under header */
+.sched-prog-bar{height:2px;background:var(--border);margin:0 16px 14px;}
+.sched-prog-fill{height:100%;width:25%;background:linear-gradient(90deg,var(--green),var(--amber));border-radius:2px;transition:width .6s ease;}
+
+/* dots progress */
+.sched-dots{display:flex;align-items:center;padding:0 16px 14px;gap:0;}
+.sd-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;border:2px solid var(--border2);background:var(--surface2);transition:all .3s;}
+.sd-dot.done{background:var(--green);border-color:var(--green);box-shadow:0 0 6px rgba(0,214,143,.5);}
+.sd-dot.active{background:var(--amber);border-color:var(--amber);box-shadow:0 0 6px rgba(245,166,35,.5);}
+.sd-line{flex:1;height:2px;background:var(--border);}
+.sd-line.done{background:var(--green);}
+
+/* appointment card */
+.appt-card-new{background:var(--surface2);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:border-color .2s;margin-bottom:0;}
+.appt-card-new.status-done{opacity:.72;}
+.appt-card-new.status-next{border-color:rgba(245,166,35,.35);background:linear-gradient(160deg,rgba(245,166,35,.04) 0%,var(--surface2) 60%);}
+.appt-card-new.status-done .acn-left-bar{background:var(--green);}
+.appt-card-new.status-next .acn-left-bar{background:linear-gradient(180deg,var(--amber),#c97f10);}
+.appt-card-new.status-upcoming .acn-left-bar{background:var(--border2);}
+
+/* top bar accent */
+.acn-accent{height:2px;}
+.appt-card-new.status-next .acn-accent{background:linear-gradient(90deg,var(--amber),rgba(245,166,35,.1));}
+.appt-card-new.status-done .acn-accent{background:var(--green-dim);}
+.appt-card-new.status-upcoming .acn-accent{background:transparent;}
+
+/* summary row — always visible */
+.acn-summary{display:flex;align-items:center;gap:10px;padding:13px 14px 11px;cursor:pointer;}
+.acn-time{text-align:center;flex-shrink:0;min-width:42px;}
+.acn-time-main{font-family:'Geist Mono',monospace;font-size:16px;font-weight:700;line-height:1;color:var(--text);}
+.appt-card-new.status-next .acn-time-main{color:var(--amber);}
+.appt-card-new.status-done .acn-time-main{color:var(--text-2);}
+.acn-time-period{font-size:8px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--text-3);margin-top:2px;}
+.acn-divider-v{width:1px;height:36px;background:var(--border);flex-shrink:0;}
+.acn-info{flex:1;min-width:0;}
+.acn-name{font-size:14px;font-weight:800;color:var(--text);letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px;}
+.acn-location{font-size:10px;color:var(--text-2);display:flex;align-items:center;gap:3px;}
+.acn-badge{font-size:9px;font-weight:700;padding:4px 8px;border-radius:6px;white-space:nowrap;flex-shrink:0;letter-spacing:.3px;}
+.acn-badge.done{background:var(--green-dim);color:var(--green);border:1px solid rgba(0,214,143,.2);}
+.acn-badge.next{background:var(--amber-dim);color:var(--amber);border:1px solid rgba(245,166,35,.2);}
+.acn-badge.upcoming{background:rgba(255,255,255,.04);color:var(--text-3);border:1px solid var(--border);}
+
+/* preview chips row */
+.acn-chips{display:flex;gap:5px;flex-wrap:wrap;padding:0 14px 12px;cursor:pointer;}
+.acn-chip{font-size:10px;font-weight:600;padding:3px 9px;border-radius:6px;background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--text-2);}
+.acn-chip.green{background:var(--green-dim);border-color:rgba(0,214,143,.2);color:var(--green);}
+.acn-chip.amber{background:var(--amber-dim);border-color:rgba(245,166,35,.2);color:var(--amber);}
+.acn-chip.blue{background:var(--blue-dim);border-color:rgba(77,184,255,.2);color:var(--blue);}
+.acn-chip.purple{background:rgba(167,139,250,.1);border-color:rgba(167,139,250,.2);color:#a78bfa;}
+
+/* expand toggle row */
+.acn-toggle{width:100%;padding:9px 14px;background:none;border:none;border-top:1px solid rgba(255,255,255,.04);display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;font-family:'Inter',sans-serif;font-size:10px;font-weight:600;color:var(--text-3);}
+.acn-toggle-chev{font-size:10px;transition:transform .22s;}
+.acn-toggle-chev.open{transform:rotate(180deg);}
+
+/* expanded body */
+.acn-body{max-height:0;overflow:hidden;transition:max-height .35s cubic-bezier(0.4,0,0.2,1);}
+.acn-body.open{max-height:600px;}
+.acn-body-inner{padding:4px 14px 14px;border-top:1px solid rgba(255,255,255,.04);}
+
+/* stat grid */
+.acn-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:10px;}
+.acn-stat{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);border-radius:8px;padding:8px 10px;}
+.acn-stat-lbl{font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-3);margin-bottom:3px;}
+.acn-stat-val{font-size:12px;font-weight:800;color:var(--text);}
+.acn-stat-val.amber{color:var(--amber);}
+.acn-stat-val.green{color:var(--green);}
+.acn-stat-val.blue{color:var(--blue);}
+
+/* setter notes */
+.acn-notes{background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:10px 12px;margin-bottom:9px;}
+.acn-notes-hdr{font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text-3);margin-bottom:5px;display:flex;align-items:center;gap:5px;}
+.acn-notes-txt{font-size:11px;color:var(--text-2);line-height:1.65;}
+
+/* tags */
+.acn-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;}
+
+/* call row */
+.acn-call-row{display:flex;align-items:center;gap:8px;padding-top:4px;}
+.acn-call-btn{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,var(--green),#00a86b);color:#050a06;font-family:'Inter',sans-serif;font-size:11px;font-weight:700;padding:9px 16px;border-radius:9px;text-decoration:none;border:none;cursor:pointer;box-shadow:0 3px 14px rgba(0,214,143,.22);transition:transform .15s;}
+.acn-call-btn:active{transform:scale(.96);}
+.acn-call-status{font-size:10px;font-weight:600;color:var(--text-2);flex:1;}
+.acn-call-status.connected{color:var(--green);}
+.acn-call-status.no-answer{color:var(--red);}
+.acn-call-status.vm{color:var(--amber);}
+.acn-log-btn{font-size:10px;font-weight:600;color:var(--text-3);background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:7px;padding:8px 11px;cursor:pointer;}
+
+/* call prompt */
+.acn-prompt{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:11px;margin-top:9px;animation:fadeUp .2s ease;}
+.acp-title{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-2);margin-bottom:7px;}
+.acp-opts{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;}
+.acp-opt{padding:5px 10px;border-radius:7px;font-size:10px;font-weight:700;cursor:pointer;border:1px solid var(--border);background:var(--surface2);color:var(--text-2);transition:all .15s;}
+.acp-opt.sel{border-color:rgba(0,214,143,.4);background:var(--green-dim);color:var(--green);}
+.acp-opt.sel.no{border-color:rgba(255,92,92,.4);background:var(--red-dim);color:var(--red);}
+.acp-opt.sel.vm{border-color:rgba(245,166,35,.4);background:var(--amber-dim);color:var(--amber);}
+.acp-notes{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:7px;color:var(--text);font-family:'Inter',sans-serif;font-size:11px;padding:7px 9px;margin-bottom:7px;outline:none;resize:none;}
+.acp-notes:focus{border-color:rgba(0,214,143,.4);}
+.acp-save{width:100%;padding:9px;background:linear-gradient(135deg,var(--green),#00a86b);border:none;border-radius:8px;color:#050a06;font-family:'Inter',sans-serif;font-weight:700;font-size:11px;cursor:pointer;}
+
+/* leave nudge on active card */
+.acn-leave-nudge{margin-bottom:10px;padding:10px 12px;background:rgba(245,166,35,.07);border:1px solid rgba(245,166,35,.18);border-radius:9px;display:flex;align-items:center;gap:9px;}
+.aln-ico{font-size:16px;flex-shrink:0;}
+.aln-text{flex:1;}
+.aln-title{font-size:11px;font-weight:700;color:var(--amber);margin-bottom:1px;}
+.aln-sub{font-size:9px;color:var(--text-2);}
+.aln-countdown{font-family:'Geist Mono',monospace;font-size:14px;font-weight:700;color:var(--amber);flex-shrink:0;}
+
+/* drive chip between cards */
+.drive-chip-new{display:flex;align-items:center;gap:10px;padding:5px 14px;}
+.dcn-line-wrap{display:flex;flex-direction:column;align-items:center;width:14px;flex-shrink:0;}
+.dcn-line{width:2px;height:8px;background:var(--border);}
+.dcn-dot{width:6px;height:6px;border-radius:50%;background:var(--border2);border:1.5px solid var(--bg);}
+.dcn-info{flex:1;font-size:10px;font-weight:600;color:var(--text-3);display:flex;align-items:center;gap:6px;}
+.dcn-time{font-family:'Geist Mono',monospace;font-size:10px;font-weight:700;color:var(--amber-dim);}
+</style>
+
+  <!-- WEATHER HERO -->
+  <div class="wd-hero">
+    <div class="wd-greet">Hey, <span>Musa</span> 👋</div>
+    <div class="wd-date" id="mdDate">Loading your day...</div>
+    <div class="wd-main">
+      <div class="wd-temp" id="mdTemp">--°</div>
+      <div>
+        <div class="wd-cond" id="mdCond">Loading...</div>
+        <div class="wd-detail" id="mdDetail">Getting your weather...</div>
+      </div>
+    </div>
+    <div class="wd-rain" id="mdRain">🌧 Rain expected — check before your next app</div>
+    <div class="wd-clear" id="mdClear" style="display:none;">☀️ Cracking day for appointments</div>
+  </div>
+
+  <!-- STREAK -->
+  <div class="streak-row">
+    <div class="streak-pill">🔥 7-day close streak · personal best</div>
+  </div>
+
+  <!-- WELLNESS -->
+  <div class="md-section">How you going</div>
+  <div class="well-strip">
+    <div class="well-card" id="mdW1" onclick="mdToggleWell(1)"><div class="well-ico">💧</div><div class="well-lbl" id="mdWL1">Water</div></div>
+    <div class="well-card warn" id="mdW2" onclick="mdToggleWell(2)"><div class="well-ico">🍔</div><div class="well-lbl" id="mdWL2">Food</div></div>
+    <div class="well-card" id="mdW3" onclick="mdToggleWell(3)"><div class="well-ico">👗</div><div class="well-lbl" id="mdWL3">Dressed</div></div>
+    <div class="well-card done" id="mdW4"><div class="well-ico">😴</div><div class="well-lbl" id="mdWL4">Sleep ✓</div></div>
+  </div>
+
+  <!-- WEEK STATS -->
+  <div class="md-section">This week</div>
+  <div class="week-stats">
+    <div class="ws-item">
+      <div class="ws-accent" style="background:var(--green);"></div>
+      <div class="ws-val" style="color:var(--green);">3</div>
+      <div class="ws-lbl">Closes</div>
+    </div>
+    <div class="ws-item">
+      <div class="ws-accent" style="background:var(--amber);"></div>
+      <div class="ws-val">72kW</div>
+      <div class="ws-lbl">kW Sold</div>
+    </div>
+    <div class="ws-item">
+      <div class="ws-accent" style="background:var(--blue);"></div>
+      <div class="ws-val" style="color:var(--blue);">$720</div>
+      <div class="ws-lbl">Earned</div>
+    </div>
+  </div>
+
+  <!-- AI COACH -->
+  <div class="md-section">Your coach</div>
+  <div class="coach-wrap">
+    <div class="coach-hdr">
+      <div class="coach-av">⚡</div>
+      <div><div class="coach-nm">Solar Suite AI</div><div class="coach-sb">Personal performance coach</div></div>
+    </div>
+    <div class="coach-msg" id="mdCoachMsg"><strong>Good morning Musa.</strong> You've got 4 appointments today. First one's in Glenelg South — 8 mins from here. Weather's looking good this morning. You're on a 7-day streak — let's make it 8. 💪</div>
+    <div class="coach-typing-row" id="mdCoachTyping"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div>
+    <div class="coach-irow">
+      <input class="coach-inp" id="mdCoachInput" type="text" placeholder="Ask your coach anything..." onkeydown="if(event.key==='Enter')mdSendCoach()">
+      <button class="coach-snd" onclick="mdSendCoach()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#07090f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- LEAVE HOME BY — EXPANDABLE -->
+  <div class="expand-section">
+    <div class="expand-header" onclick="mdExpand('leaveBody','leaveChev')">
+      <div class="expand-header-ico amber">🚗</div>
+      <div class="expand-header-text">
+        <div class="expand-header-title">Leave home by</div>
+        <div class="expand-header-sub">Glenelg → Salisbury North · 22 min</div>
+      </div>
+      <div class="expand-header-right">
+        <div class="expand-header-val amber" id="mdLeaveClock">8:38</div>
+        <div class="expand-chevron" id="leaveChev">▾</div>
+      </div>
+    </div>
+    <div class="expand-body" id="leaveBody">
+      <div class="expand-divider"></div>
+      <div class="expand-inner">
+        <div class="leave-detail-row">
+          <div class="ldr-ico">📍</div>
+          <div class="ldr-txt">First appointment — Sandra Nguyen, Salisbury North</div>
+          <div class="ldr-val">9:00 AM</div>
+        </div>
+        <div class="leave-detail-row">
+          <div class="ldr-ico">🚗</div>
+          <div class="ldr-txt">Drive time from Glenelg</div>
+          <div class="ldr-val">22 min</div>
+        </div>
+        <div class="leave-detail-row">
+          <div class="ldr-ico">⏱</div>
+          <div class="ldr-txt">Buffer to arrive 5 min early</div>
+          <div class="ldr-val">5 min</div>
+        </div>
+        <div class="leave-detail-row">
+          <div class="ldr-ico">🏠</div>
+          <div class="ldr-txt">Last app ends near home · Mark Okafor, Morphett Vale</div>
+          <div class="ldr-val">~5:00 PM</div>
+        </div>
+        <div class="leave-detail-row">
+          <div class="ldr-ico">📏</div>
+          <div class="ldr-txt">Total drive today · dispatch optimised</div>
+          <div class="ldr-val">68 km</div>
+        </div>
+        <!-- live countdown -->
+        <div style="margin-top:10px;padding:10px 12px;background:rgba(245,166,35,.07);border:1px solid rgba(245,166,35,.2);border-radius:9px;display:flex;align-items:center;justify-content:space-between;">
+          <div style="font-size:11px;font-weight:600;color:var(--amber);">⏰ Time until you need to leave</div>
+          <div style="font-family:'Space Grotesk',monospace;font-size:14px;font-weight:700;color:var(--amber);" id="mdCountdown">–</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROUTE OPTIMISED — EXPANDABLE -->
+  <div class="expand-section">
+    <div class="expand-header" onclick="mdExpand('routeBody','routeChev')">
+      <div class="expand-header-ico green">✦</div>
+      <div class="expand-header-text">
+        <div class="expand-header-title">Route optimised</div>
+        <div class="expand-header-sub">Dispatch confirmed · 0 conflicts · clustered by suburb</div>
+      </div>
+      <div class="expand-header-right">
+        <div class="expand-header-val green">↓67%</div>
+        <div class="expand-chevron" id="routeChev">▾</div>
+      </div>
+    </div>
+    <div class="expand-body" id="routeBody">
+      <div class="expand-divider"></div>
+      <div class="expand-inner">
+        <div class="leave-detail-row">
+          <div class="ldr-ico">📍</div>
+          <div class="ldr-txt">Before optimisation — scattered bookings</div>
+          <div class="ldr-val" style="color:var(--red);">197 km</div>
+        </div>
+        <div class="leave-detail-row">
+          <div class="ldr-ico">✦</div>
+          <div class="ldr-txt">After optimisation — suburb clustered</div>
+          <div class="ldr-val" style="color:var(--green);">68 km</div>
+        </div>
+        <div class="leave-detail-row">
+          <div class="ldr-ico">⏱</div>
+          <div class="ldr-txt">Max gap between appointments</div>
+          <div class="ldr-val" style="color:var(--green);">22 min</div>
+        </div>
+        <div class="leave-detail-row">
+          <div class="ldr-ico">🏠</div>
+          <div class="ldr-txt">First and last apps near home</div>
+          <div class="ldr-val" style="color:var(--green);">✓</div>
+        </div>
+        <div class="leave-detail-row">
+          <div class="ldr-ico">⚡</div>
+          <div class="ldr-txt">Scheduling conflicts resolved</div>
+          <div class="ldr-val" style="color:var(--green);">3 → 0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SCHEDULE ══ -->
+  <div class="sched-wrap">
+
+    <!-- COLLAPSIBLE HEADER -->
+    <div class="sched-hdr-card">
+      <button class="sched-hdr-btn" onclick="mdExpand('schedBody','schedChev')">
+        <div class="sched-hdr-ico">📅</div>
+        <div class="sched-hdr-text">
+          <div class="sched-hdr-title">Today's Schedule</div>
+          <div class="sched-hdr-sub">4 appointments · 68 km · dispatch optimised</div>
+        </div>
+        <div class="sched-hdr-right">
+          <div class="sched-done-badge">1 of 4 done</div>
+          <div class="sched-chev open" id="schedChev">▾</div>
+        </div>
+      </button>
+      <div class="expand-body open" id="schedBody">
+        <div style="padding:0 16px 14px;">
+          <div class="sched-dots">
+            <div class="sd-dot done"></div><div class="sd-line done"></div>
+            <div class="sd-dot active"></div><div class="sd-line"></div>
+            <div class="sd-dot"></div><div class="sd-line"></div>
+            <div class="sd-dot"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:4px 2px 0;">
+            <div style="font-size:8px;font-weight:600;color:var(--green);">Salisbury Nth</div>
+            <div style="font-size:8px;font-weight:600;color:var(--amber);">Brighton</div>
+            <div style="font-size:8px;font-weight:600;color:var(--text-3);">Hallett Cove</div>
+            <div style="font-size:8px;font-weight:600;color:var(--text-3);">Morphett Vale</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- APP 1 — DONE -->
+    <div class="appt-card-new status-done">
+      <div class="acn-accent"></div>
+      <div class="acn-summary" onclick="acnToggle('acn1','acnc1')">
+        <div class="acn-time"><div class="acn-time-main">9:00</div><div class="acn-time-period">AM</div></div>
+        <div class="acn-divider-v"></div>
+        <div class="acn-info">
+          <div class="acn-name">Sandra Nguyen</div>
+          <div class="acn-location">📍 Salisbury North · 14 Kurrajong Ave</div>
+        </div>
+        <div class="acn-badge done">✓ Done</div>
+      </div>
+      <div class="acn-chips" onclick="acnToggle('acn1','acnc1')">
+        <span class="acn-chip">$410/qtr</span><span class="acn-chip">3 bed</span>
+        <span class="acn-chip green">Confirmed ✓</span><span class="acn-chip purple">🔋 Battery opp</span>
+      </div>
+      <div class="acn-body" id="acn1">
+        <div class="acn-body-inner">
+          <div class="acn-stats">
+            <div class="acn-stat"><div class="acn-stat-lbl">Bill</div><div class="acn-stat-val amber">$410/qtr</div></div>
+            <div class="acn-stat"><div class="acn-stat-lbl">Home</div><div class="acn-stat-val">3 bed</div></div>
+            <div class="acn-stat"><div class="acn-stat-lbl">Result</div><div class="acn-stat-val green">Confirmed</div></div>
+          </div>
+          <div class="acn-notes">
+            <div class="acn-notes-hdr">📋 Setter notes · Ariann</div>
+            <div class="acn-notes-txt">Homeowner mentioned high bill since getting a pool. Husband and wife both home. Very interested in battery — neighbour recently got solar. Referral opportunity.</div>
+          </div>
+          <div class="acn-tags"><span class="sc-tag battery">🔋 Battery interest</span><span class="sc-tag referral">👥 Referral opp</span></div>
+        </div>
+      </div>
+      <button class="acn-toggle" onclick="acnToggle('acn1','acnc1')">
+        <span id="acn1-lbl">Setter notes</span><span class="acn-toggle-chev" id="acnc1">▾</span>
+      </button>
+    </div>
+
+    <div class="drive-chip-new">
+      <div class="dcn-line-wrap"><div class="dcn-line"></div><div class="dcn-dot"></div><div class="dcn-line"></div></div>
+      <div class="dcn-info">🚗 Drive to Brighton</div><div class="dcn-time">14 min</div>
+    </div>
+
+    <!-- APP 2 — NEXT UP -->
+    <div class="appt-card-new status-next">
+      <div class="acn-accent"></div>
+      <div class="acn-summary" onclick="acnToggle('acn2','acnc2')">
+        <div class="acn-time"><div class="acn-time-main">11:00</div><div class="acn-time-period">AM</div></div>
+        <div class="acn-divider-v"></div>
+        <div class="acn-info">
+          <div class="acn-name">Tracey McBride</div>
+          <div class="acn-location">📍 Brighton · 7 Seacliff Parade</div>
+        </div>
+        <div class="acn-badge next">▶ Next</div>
+      </div>
+      <div class="acn-chips" onclick="acnToggle('acn2','acnc2')">
+        <span class="acn-chip">$340/qtr</span><span class="acn-chip">4 bed</span>
+        <span class="acn-chip amber">🔥 Hot lead</span><span class="acn-chip">🏊 Pool</span>
+      </div>
+      <div class="acn-body open" id="acn2">
+        <div class="acn-body-inner">
+          <div class="acn-leave-nudge">
+            <div class="aln-ico">⏰</div>
+            <div class="aln-text"><div class="aln-title">Leave by 10:44 am</div><div class="aln-sub">14 min drive · arrive 5 min early</div></div>
+            <div class="aln-countdown" id="mdCountdown">–</div>
+          </div>
+          <div class="acn-stats">
+            <div class="acn-stat"><div class="acn-stat-lbl">Bill</div><div class="acn-stat-val amber">$340/qtr</div></div>
+            <div class="acn-stat"><div class="acn-stat-lbl">Home</div><div class="acn-stat-val">4 bed</div></div>
+            <div class="acn-stat"><div class="acn-stat-lbl">Lead</div><div class="acn-stat-val blue">Solar Choice</div></div>
+          </div>
+          <div class="acn-notes">
+            <div class="acn-notes-hdr">📋 Setter notes · Ariann</div>
+            <div class="acn-notes-txt">Called in from Solar Choice ad. Single income household, very bill conscious. Been putting it off 2 years. Good candidate for finance — ask about Brighte upfront. 3 kids at home, pool in backyard.</div>
+          </div>
+          <div class="acn-tags"><span class="sc-tag pool">🏊 Pool</span><span class="sc-tag hot">🔥 Hot lead</span><span class="sc-tag battery">🔋 Finance candidate</span></div>
+          <div class="acn-call-row">
+            <a class="acn-call-btn" href="tel:+61423456789" onclick="mdCallTapped(1)">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.18 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6.29 6.29l.97-.97a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              Call Tracey
+            </a>
+            <span class="acn-call-status" id="mdCS1"></span>
+            <button class="acn-log-btn" onclick="event.stopPropagation();acnShowPrompt(1)" id="mdLB1" style="display:none;">Log outcome</button>
+          </div>
+          <div id="mdPrompt1" style="display:none;"><div class="acn-prompt">
+            <div class="acp-title">How did the call go?</div>
+            <div class="acp-opts">
+              <div class="acp-opt" onclick="mdSelectOutcome(1,'connected',this)">✓ Connected</div>
+              <div class="acp-opt" onclick="mdSelectOutcome(1,'no-answer',this)">📵 No answer</div>
+              <div class="acp-opt" onclick="mdSelectOutcome(1,'vm',this)">📬 Voicemail</div>
+              <div class="acp-opt" onclick="mdSelectOutcome(1,'wrong',this)">❌ Wrong no.</div>
+            </div>
+            <textarea class="acp-notes" id="mdNote1" rows="2" placeholder="Notes..."></textarea>
+            <button class="acp-save" onclick="mdLogCall(1)">Log & Save</button>
+          </div></div>
+        </div>
+      </div>
+      <button class="acn-toggle" onclick="acnToggle('acn2','acnc2')">
+        <span id="acn2-lbl">Hide details</span><span class="acn-toggle-chev open" id="acnc2">▾</span>
+      </button>
+    </div>
+
+    <div class="drive-chip-new">
+      <div class="dcn-line-wrap"><div class="dcn-line"></div><div class="dcn-dot"></div><div class="dcn-line"></div></div>
+      <div class="dcn-info">🚗 Drive to Hallett Cove</div><div class="dcn-time">18 min</div>
+    </div>
+
+    <!-- APP 3 — UPCOMING -->
+    <div class="appt-card-new status-upcoming">
+      <div class="acn-accent"></div>
+      <div class="acn-summary" onclick="acnToggle('acn3','acnc3')">
+        <div class="acn-time"><div class="acn-time-main">1:00</div><div class="acn-time-period">PM</div></div>
+        <div class="acn-divider-v"></div>
+        <div class="acn-info">
+          <div class="acn-name">Kylie Bergmann</div>
+          <div class="acn-location">📍 Hallett Cove · 22 Panorama Dr</div>
+        </div>
+        <div class="acn-badge upcoming">Upcoming</div>
+      </div>
+      <div class="acn-chips" onclick="acnToggle('acn3','acnc3')">
+        <span class="acn-chip">$350/qtr</span><span class="acn-chip">3 bed</span>
+        <span class="acn-chip blue">⚡ EV + battery</span><span class="acn-chip amber">🔥 High intent</span>
+      </div>
+      <div class="acn-body" id="acn3">
+        <div class="acn-body-inner">
+          <div class="acn-stats">
+            <div class="acn-stat"><div class="acn-stat-lbl">Bill</div><div class="acn-stat-val amber">$350/qtr</div></div>
+            <div class="acn-stat"><div class="acn-stat-lbl">Home</div><div class="acn-stat-val">3 bed</div></div>
+            <div class="acn-stat"><div class="acn-stat-lbl">Interest</div><div class="acn-stat-val blue">EV + Solar</div></div>
+          </div>
+          <div class="acn-notes">
+            <div class="acn-notes-hdr">📋 Setter notes · Maria</div>
+            <div class="acn-notes-txt">Just bought a Tesla Model 3. Asking specifically about EV charging setup. Very tech-savvy, did her own research. Likely full system. Decision maker home alone, husband travelling.</div>
+          </div>
+          <div class="acn-tags"><span class="sc-tag ev">⚡ EV Charger</span><span class="sc-tag battery">🔋 Full system</span><span class="sc-tag hot">🔥 High intent</span></div>
+          <div class="acn-call-row">
+            <a class="acn-call-btn" href="tel:+61434567890" onclick="mdCallTapped(2)">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.18 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6.29 6.29l.97-.97a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              Call Kylie
+            </a>
+            <span class="acn-call-status" id="mdCS2"></span>
+            <button class="acn-log-btn" onclick="event.stopPropagation();acnShowPrompt(2)" id="mdLB2" style="display:none;">Log outcome</button>
+          </div>
+          <div id="mdPrompt2" style="display:none;"><div class="acn-prompt">
+            <div class="acp-title">How did the call go?</div>
+            <div class="acp-opts">
+              <div class="acp-opt" onclick="mdSelectOutcome(2,'connected',this)">✓ Connected</div>
+              <div class="acp-opt" onclick="mdSelectOutcome(2,'no-answer',this)">📵 No answer</div>
+              <div class="acp-opt" onclick="mdSelectOutcome(2,'vm',this)">📬 Voicemail</div>
+              <div class="acp-opt" onclick="mdSelectOutcome(2,'wrong',this)">❌ Wrong no.</div>
+            </div>
+            <textarea class="acp-notes" id="mdNote2" rows="2" placeholder="Notes..."></textarea>
+            <button class="acp-save" onclick="mdLogCall(2)">Log & Save</button>
+          </div></div>
+        </div>
+      </div>
+      <button class="acn-toggle" onclick="acnToggle('acn3','acnc3')">
+        <span id="acn3-lbl">Setter notes & call</span><span class="acn-toggle-chev" id="acnc3">▾</span>
+      </button>
+    </div>
+
+    <div class="drive-chip-new">
+      <div class="dcn-line-wrap"><div class="dcn-line"></div><div class="dcn-dot"></div><div class="dcn-line"></div></div>
+      <div class="dcn-info">🚗 Drive to Morphett Vale</div><div class="dcn-time">14 min</div>
+    </div>
+
+    <!-- APP 4 — LAST -->
+    <div class="appt-card-new status-upcoming">
+      <div class="acn-accent"></div>
+      <div class="acn-summary" onclick="acnToggle('acn4','acnc4')">
+        <div class="acn-time"><div class="acn-time-main">3:00</div><div class="acn-time-period">PM</div></div>
+        <div class="acn-divider-v"></div>
+        <div class="acn-info">
+          <div class="acn-name">Mark Okafor</div>
+          <div class="acn-location">📍 Morphett Vale · 5 Hackham Rd</div>
+        </div>
+        <div class="acn-badge upcoming">Upcoming</div>
+      </div>
+      <div class="acn-chips" onclick="acnToggle('acn4','acnc4')">
+        <span class="acn-chip">$510/qtr</span><span class="acn-chip">4 bed</span>
+        <span class="acn-chip amber">🔥 High bill</span><span class="acn-chip green">🏠 Near home</span>
+      </div>
+      <div class="acn-body" id="acn4">
+        <div class="acn-body-inner">
+          <div class="acn-stats">
+            <div class="acn-stat"><div class="acn-stat-lbl">Bill</div><div class="acn-stat-val amber">$510/qtr</div></div>
+            <div class="acn-stat"><div class="acn-stat-lbl">Home</div><div class="acn-stat-val">4 bed</div></div>
+            <div class="acn-stat"><div class="acn-stat-lbl">Drive home</div><div class="acn-stat-val green">12 min</div></div>
+          </div>
+          <div class="acn-notes">
+            <div class="acn-notes-hdr">📋 Setter notes · Ariann</div>
+            <div class="acn-notes-txt">Highest bill of the day. Ducted AC runs constantly — bill jumped 40% in 2 years. Two cars, asked about future EV. North-facing roof confirmed. Strong battery candidate.</div>
+          </div>
+          <div class="acn-tags"><span class="sc-tag hot">🔥 High bill</span><span class="sc-tag battery">🔋 Battery candidate</span></div>
+          <div style="margin-bottom:10px;padding:9px 12px;background:var(--green-dim);border:1px solid rgba(0,214,143,.2);border-radius:8px;font-size:10px;color:var(--green);font-weight:600;display:flex;align-items:center;gap:6px;">🏠 Last app · 12 min from home · Done by ~5pm</div>
+          <div class="acn-call-row">
+            <a class="acn-call-btn" href="tel:+61445678901" onclick="mdCallTapped(3)">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.18 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6.29 6.29l.97-.97a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              Call Mark
+            </a>
+            <span class="acn-call-status" id="mdCS3"></span>
+            <button class="acn-log-btn" onclick="event.stopPropagation();acnShowPrompt(3)" id="mdLB3" style="display:none;">Log outcome</button>
+          </div>
+          <div id="mdPrompt3" style="display:none;"><div class="acn-prompt">
+            <div class="acp-title">How did the call go?</div>
+            <div class="acp-opts">
+              <div class="acp-opt" onclick="mdSelectOutcome(3,'connected',this)">✓ Connected</div>
+              <div class="acp-opt" onclick="mdSelectOutcome(3,'no-answer',this)">📵 No answer</div>
+              <div class="acp-opt" onclick="mdSelectOutcome(3,'vm',this)">📬 Voicemail</div>
+              <div class="acp-opt" onclick="mdSelectOutcome(3,'wrong',this)">❌ Wrong no.</div>
+            </div>
+            <textarea class="acp-notes" id="mdNote3" rows="2" placeholder="Notes..."></textarea>
+            <button class="acp-save" onclick="mdLogCall(3)">Log & Save</button>
+          </div></div>
+        </div>
+      </div>
+      <button class="acn-toggle" onclick="acnToggle('acn4','acnc4')">
+        <span id="acn4-lbl">Setter notes & call</span><span class="acn-toggle-chev" id="acnc4">▾</span>
+      </button>
+    </div>
+
+  </div><!-- end sched-wrap -->
+
+  <!-- EARNINGS TRACKER -->
+  <!-- EARNINGS + CLOSES REDESIGNED -->
+
+  <!-- EARNINGS TODAY -->
+  <div style="margin-bottom:10px;">
+    <div style="font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text-3);margin-bottom:8px;padding:0 2px;">Earnings today</div>
+
+    <!-- MAIN EARNINGS CARD -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:8px;">
+
+      <!-- TOP: confirmed + potential split -->
+      <div style="display:grid;grid-template-columns:1fr 1px 1fr;background:linear-gradient(160deg,rgba(0,214,143,.06) 0%,transparent 60%);">
+        <div style="padding:16px 14px 14px;">
+          <div style="font-size:8px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-3);margin-bottom:6px;">Confirmed</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:38px;font-weight:700;color:var(--green);line-height:1;letter-spacing:-1px;">$1,840</div>
+          <div style="display:flex;align-items:center;gap:5px;margin-top:5px;">
+            <div style="width:5px;height:5px;background:var(--green);border-radius:50%;box-shadow:0 0 0 3px rgba(0,214,143,.2);animation:livep 2s infinite;"></div>
+            <div style="font-size:10px;font-weight:600;color:var(--text-2);">1 close · 7.6kW</div>
+          </div>
+          <div style="font-size:10px;color:var(--text-3);margin-top:2px;">Sandra Nguyen</div>
+        </div>
+        <div style="background:var(--border);"></div>
+        <div style="padding:16px 14px 14px;text-align:right;">
+          <div style="font-size:8px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-3);margin-bottom:6px;">Best case today</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:38px;font-weight:700;color:var(--amber);line-height:1;letter-spacing:-1px;">$9,040</div>
+          <div style="font-size:10px;font-weight:600;color:var(--text-2);margin-top:5px;">3 remaining</div>
+          <div style="font-size:10px;color:var(--text-3);margin-top:2px;">if all close</div>
+        </div>
+      </div>
+
+      <!-- WEEKLY TARGET PROGRESS -->
+      <div style="padding:12px 14px;border-top:1px solid var(--border);">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;">
+          <div style="font-size:10px;font-weight:700;color:var(--text-2);">Weekly target</div>
+          <div style="font-size:10px;font-weight:700;"><span style="font-family:'Space Grotesk',sans-serif;color:var(--amber);">$1,840</span><span style="color:var(--text-3);"> / $10,000</span></div>
+        </div>
+        <!-- segmented progress bar -->
+        <div style="height:8px;background:var(--border);border-radius:4px;overflow:hidden;position:relative;">
+          <div style="position:absolute;inset:0;display:flex;gap:2px;">
+            <!-- filled segment -->
+            <div style="width:18.4%;background:linear-gradient(90deg,var(--green),var(--amber));border-radius:4px;position:relative;overflow:hidden;">
+              <div style="position:absolute;inset:0;background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.15) 50%,transparent 100%);animation:shimmer 2s infinite;"></div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:5px;">
+          <div style="font-size:9px;font-weight:700;color:var(--green);">18% complete</div>
+          <div style="font-size:9px;color:var(--text-3);">$8,160 to go</div>
+        </div>
+      </div>
+
+      <!-- WEEK + MONTH STRIP -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--border);">
+        <div style="padding:11px 14px;border-right:1px solid var(--border);">
+          <div style="font-size:8px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--text-3);margin-bottom:4px;">This week</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:var(--amber);line-height:1;">$1,840</div>
+          <div style="font-size:10px;color:var(--text-3);margin-top:2px;">Tue only so far</div>
+        </div>
+        <div style="padding:11px 14px;">
+          <div style="font-size:8px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--text-3);margin-bottom:4px;">Month to date</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:var(--green);line-height:1;">$14,720</div>
+          <div style="font-size:10px;color:var(--text-3);margin-top:2px;">8 closes · Mar</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- THIS WEEK — CLOSES PER DAY -->
+  <div style="margin-bottom:12px;">
+    <div style="font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text-3);margin-bottom:8px;padding:0 2px;">This week</div>
+
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;">
+
+      <!-- WEEK TOTALS STRIP -->
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;border-bottom:1px solid var(--border);">
+        <div style="padding:12px 14px;border-right:1px solid var(--border);position:relative;overflow:hidden;">
+          <div style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--green);"></div>
+          <div style="font-size:8px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--text-3);margin-bottom:4px;">Closes</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;color:var(--green);line-height:1;">3</div>
+          <div style="font-size:9px;color:var(--text-3);margin-top:3px;">Mon + Tue</div>
+        </div>
+        <div style="padding:12px 14px;border-right:1px solid var(--border);position:relative;overflow:hidden;">
+          <div style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--amber);"></div>
+          <div style="font-size:8px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--text-3);margin-bottom:4px;">kW Sold</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;color:var(--amber);line-height:1;">72</div>
+          <div style="font-size:9px;color:var(--text-3);margin-top:3px;">kW this week</div>
+        </div>
+        <div style="padding:12px 14px;position:relative;overflow:hidden;">
+          <div style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--blue);"></div>
+          <div style="font-size:8px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--text-3);margin-bottom:4px;">Earned</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;color:var(--blue);line-height:1;">$720</div>
+          <div style="font-size:9px;color:var(--text-3);margin-top:3px;">confirmed</div>
+        </div>
+      </div>
+
+      <!-- DAY-BY-DAY CLOSES -->
+      <div style="padding:14px;">
+        <div style="font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-3);margin-bottom:10px;">Closes per day</div>
+
+        <!-- MON -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+          <div style="font-size:10px;font-weight:800;width:28px;color:var(--green);">MON</div>
+          <div style="flex:1;height:28px;background:var(--surface2);border-radius:7px;overflow:hidden;position:relative;">
+            <div style="position:absolute;inset:0;width:66%;background:linear-gradient(90deg,rgba(0,214,143,.25),rgba(0,214,143,.12));border-radius:7px;"></div>
+            <div style="position:absolute;inset:0;display:flex;align-items:center;padding:0 10px;">
+              <div style="display:flex;gap:5px;align-items:center;">
+                <div style="width:7px;height:7px;background:var(--green);border-radius:2px;"></div>
+                <div style="width:7px;height:7px;background:var(--green);border-radius:2px;"></div>
+                <div style="font-size:10px;font-weight:700;color:var(--green);margin-left:4px;">2 closes</div>
+              </div>
+              <div style="margin-left:auto;font-family:'Space Grotesk',monospace;font-size:11px;font-weight:700;color:var(--green);">50kW</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TUE (today) -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+          <div style="font-size:10px;font-weight:800;width:28px;color:var(--amber);">TUE</div>
+          <div style="flex:1;height:28px;background:var(--surface2);border-radius:7px;overflow:hidden;position:relative;border:1px solid rgba(245,166,35,.25);">
+            <div style="position:absolute;inset:0;width:33%;background:linear-gradient(90deg,rgba(245,166,35,.3),rgba(245,166,35,.1));border-radius:7px;"></div>
+            <div style="position:absolute;inset:0;display:flex;align-items:center;padding:0 10px;">
+              <div style="display:flex;gap:5px;align-items:center;">
+                <div style="width:7px;height:7px;background:var(--amber);border-radius:2px;"></div>
+                <div style="font-size:10px;font-weight:700;color:var(--amber);margin-left:4px;">1 close ▸ in progress</div>
+              </div>
+              <div style="margin-left:auto;font-family:'Space Grotesk',monospace;font-size:11px;font-weight:700;color:var(--amber);">22kW</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- WED -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+          <div style="font-size:10px;font-weight:800;width:28px;color:var(--text-3);">WED</div>
+          <div style="flex:1;height:28px;background:var(--surface2);border-radius:7px;overflow:hidden;position:relative;">
+            <div style="position:absolute;inset:0;display:flex;align-items:center;padding:0 10px;">
+              <div style="font-size:10px;color:var(--text-3);">— not yet</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- THU -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+          <div style="font-size:10px;font-weight:800;width:28px;color:var(--text-3);">THU</div>
+          <div style="flex:1;height:28px;background:var(--surface2);border-radius:7px;overflow:hidden;position:relative;">
+            <div style="position:absolute;inset:0;display:flex;align-items:center;padding:0 10px;">
+              <div style="font-size:10px;color:var(--text-3);">— not yet</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FRI -->
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="font-size:10px;font-weight:800;width:28px;color:var(--text-3);">FRI</div>
+          <div style="flex:1;height:28px;background:var(--surface2);border-radius:7px;overflow:hidden;position:relative;">
+            <div style="position:absolute;inset:0;display:flex;align-items:center;padding:0 10px;">
+              <div style="font-size:10px;color:var(--text-3);">— not yet</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- STREAK -->
+      <div style="padding:10px 14px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <div style="font-size:14px;">🔥</div>
+          <div style="font-size:11px;font-weight:700;color:var(--amber);">7-day close streak</div>
+          <div style="font-size:9px;font-weight:700;color:var(--amber);background:rgba(245,166,35,.15);border:1px solid rgba(245,166,35,.25);border-radius:100px;padding:2px 7px;">PERSONAL BEST</div>
+        </div>
+        <div style="display:flex;gap:3px;">
+          <div style="width:8px;height:8px;background:var(--amber);border-radius:2px;opacity:1;"></div>
+          <div style="width:8px;height:8px;background:var(--amber);border-radius:2px;opacity:.9;"></div>
+          <div style="width:8px;height:8px;background:var(--amber);border-radius:2px;opacity:.8;"></div>
+          <div style="width:8px;height:8px;background:var(--amber);border-radius:2px;opacity:.7;"></div>
+          <div style="width:8px;height:8px;background:var(--amber);border-radius:2px;opacity:.6;"></div>
+          <div style="width:8px;height:8px;background:var(--amber);border-radius:2px;opacity:.5;"></div>
+          <div style="width:8px;height:8px;background:var(--amber);border-radius:2px;opacity:.4;"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- DAY PROGRESS -->
+  <div class="md-section">Day progress</div>
+  <div class="prog-wrap-md">
+    <div class="prog-outer-md">
+      <svg style="transform:rotate(-90deg);display:block;" width="100" height="100" viewBox="0 0 110 110">
+        <defs>
+          <linearGradient id="mdProgGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" style="stop-color:var(--amber);"/>
+            <stop offset="100%" style="stop-color:var(--green);"/>
+          </linearGradient>
+        </defs>
+        <circle cx="55" cy="55" r="46" fill="none" stroke="var(--border)" stroke-width="7"/>
+        <circle cx="55" cy="55" r="46" fill="none" stroke="url(#mdProgGrad)" stroke-width="7"
+          stroke-linecap="round" stroke-dasharray="289.0" stroke-dashoffset="216.8"/>
+      </svg>
+      <div class="prog-center-md">
+        <div class="prog-pct-md">25%</div>
+        <div class="prog-lbl-md">Done</div>
+      </div>
+    </div>
+    <div class="prog-stats-md">
+      <div>
+        <div class="ps-row">
+          <div class="ps-lbl">Appointments</div>
+          <div class="ps-val" style="color:var(--amber);">1 of 4</div>
+        </div>
+        <div class="ps-bar"><div class="ps-fill" style="width:25%;background:var(--amber);"></div></div>
+      </div>
+      <div>
+        <div class="ps-row">
+          <div class="ps-lbl">Closes</div>
+          <div class="ps-val" style="color:var(--green);">1 confirmed</div>
+        </div>
+        <div class="ps-bar"><div class="ps-fill" style="width:25%;background:var(--green);"></div></div>
+      </div>
+      <div>
+        <div class="ps-row">
+          <div class="ps-lbl">kW today</div>
+          <div class="ps-val" style="color:var(--blue);">7.6kW</div>
+        </div>
+        <div class="ps-bar"><div class="ps-fill" style="width:15%;background:var(--blue);"></div></div>
+      </div>
+      <div class="ps-row" style="margin-top:4px;">
+        <div style="font-size:10px;color:var(--text-3);">Est. finish</div>
+        <div style="font-size:10px;font-weight:700;color:var(--text-2);">~5:00 PM</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SWIPE HINT -->
+  <div style="text-align:center;padding:12px 0 4px;font-size:9px;font-weight:600;color:var(--text-3);letter-spacing:1.5px;">
+    SWIPE RIGHT FOR CUSTOMER TOOLS →
+  </div>
+
+</div>
+<!-- ══════════ DASHBOARD ══════════ -->
+<div id="tab-dashboard" class="panel active">
+
+  <div class="card">
+    <div class="card-header">Energy Parameters</div>
+    <div class="g2" style="margin-bottom:0;">
+      <div class="field"><label>Daily Use (kWh)</label><input type="number" id="simUsage" value="20" oninput="recommend()"></div>
+      <div class="field"><label>Night Load %</label><input type="number" id="simNight" value="60" oninput="recommend()"></div>
+      <div class="field"><label>Solar Output kW</label><input type="number" id="simKw" value="10.45" step="0.05" oninput="sim()"></div>
+      <div class="field"><label>Battery kWh</label><input type="number" id="simBat" value="10" step="1" oninput="sim()"></div>
+      <div class="field"><label>FiT Rate ($/kWh)</label><input type="number" id="simFit" value="0.08" step="0.01" oninput="sim()"></div>
+      <div class="field"><label>Import Rate ($/kWh)</label><input type="number" id="simRate" value="0.38" step="0.01" oninput="sim()"></div>
+    </div>
+    <div class="field"><label>Daily Supply Charge ($)</label><input type="number" id="simSupply" value="1.15" step="0.01" oninput="sim()"></div>
+    <div class="season-row">
+      <button class="s-btn active" id="btn-winter" onclick="setSeason('winter',2.5)">☁ Winter</button>
+      <button class="s-btn" id="btn-spring" onclick="setSeason('spring',4.5)">⛅ Spring</button>
+      <button class="s-btn" id="btn-summer" onclick="setSeason('summer',6.0)">☀ Summer</button>
+    </div>
+  </div>
+
+  <!-- MONTHLY SNAPSHOT -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;text-align:center;">
+      <div style="font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-3);margin-bottom:6px;">Est. Monthly Bill</div>
+      <div id="dashMonthlyBill" style="font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--text);letter-spacing:-1px;">$—</div>
+      <div style="font-size:9px;color:var(--text-3);margin-top:4px;">with solar</div>
+    </div>
+    <div style="background:var(--surface);border:1px solid rgba(0,214,143,0.25);border-radius:var(--radius);padding:16px;text-align:center;">
+      <div style="font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-3);margin-bottom:6px;">Monthly Saving</div>
+      <div id="dashMonthlySaving" style="font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--green);letter-spacing:-1px;">$—</div>
+      <div style="font-size:9px;color:var(--text-3);margin-top:4px;" id="dashSavingLabel">vs current bill</div>
+    </div>
+  </div>
+  <div class="flow-card">
+    <div class="flow-label"><span class="dot"></span>Daytime — Solar Generation</div>
+    <div class="flow-nodes">
+
+      <div class="flow-node">
+        <div class="node-icon lit" id="iconSolar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#00d68f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        </div>
+        <div class="node-val" id="sdSolar">0.0 kW</div>
+        <div class="node-lbl">Solar</div>
+      </div>
+
+      <div class="flow-connector">
+        <div class="conn-track active-flow" id="cSunHome"></div>
+        <div class="conn-arrow fwd">›</div>
+      </div>
+
+      <div class="flow-node">
+        <div class="node-icon" id="iconHome">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#8fa3c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+        </div>
+        <div class="node-val" id="sdHome">0.0 kW</div>
+        <div class="node-lbl">Home</div>
+      </div>
+
+      <div class="flow-connector">
+        <div class="conn-track" id="cHomeBat"></div>
+        <div class="conn-arrow" id="arHomeBat">›</div>
+      </div>
+
+      <div class="flow-node">
+        <div style="width:54px;height:54px;display:flex;align-items:center;justify-content:center;position:relative;" id="iconBat">
+          <div class="bat-shell" id="batShellDay" style="margin:0;"><div class="bat-fill" id="batFillDay" style="height:0%;background:var(--green);"></div></div>
+        </div>
+        <div class="bat-pct" id="batPctDay" style="color:var(--text-3);margin-top:4px;">0%</div>
+        <div class="node-val" id="sdBat">0.0 kW</div>
+        <div class="node-lbl">Battery</div>
+      </div>
+
+      <div class="flow-connector">
+        <div class="conn-track" id="cBatGrid"></div>
+        <div class="conn-arrow" id="arBatGrid">›</div>
+      </div>
+
+      <div class="flow-node">
+        <div class="node-icon" id="iconGrid">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#8fa3c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+        </div>
+        <div class="node-val" id="sdGrid">0.0 kW</div>
+        <div class="node-lbl">Grid Export</div>
+      </div>
+
+    </div>
+    <div id="dStatus" style="text-align:center;font-size:10px;font-weight:600;color:var(--text-3);letter-spacing:1px;text-transform:uppercase;margin-top:14px;"></div>
+  </div>
+
+  <!-- NIGHTTIME FLOW -->
+  <div class="flow-card">
+    <div class="flow-label" style="color:var(--text-2);"><span style="width:7px;height:7px;border-radius:50%;background:var(--blue);box-shadow:0 0 8px var(--blue);display:inline-block;"></span>Nighttime — Battery & Grid</div>
+    <div class="flow-nodes">
+
+      <div class="flow-node">
+        <div style="width:54px;height:54px;display:flex;align-items:center;justify-content:center;" id="iconNightBat">
+          <div class="bat-shell" id="batShellNight" style="margin:0;"><div class="bat-fill" id="batFillNight" style="height:0%;background:var(--blue);"></div></div>
+        </div>
+        <div class="bat-pct" id="batPctNight" style="color:var(--text-3);margin-top:4px;">0%</div>
+        <div class="node-val" id="snBat">0.0 kW</div>
+        <div class="node-lbl">Battery</div>
+      </div>
+
+      <div class="flow-connector">
+        <div class="conn-track" id="cNightBatHome"></div>
+        <div class="conn-arrow" id="arNightBat">›</div>
+      </div>
+
+      <div class="flow-node">
+        <div class="node-icon" id="iconNightHome">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#8fa3c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+        </div>
+        <div class="node-val" id="snHome">0.0 kW</div>
+        <div class="node-lbl">Home</div>
+      </div>
+
+      <div class="flow-connector">
+        <div class="conn-track" id="cNightGridHome"></div>
+        <div class="conn-arrow" id="arNightGrid">‹</div>
+      </div>
+
+      <div class="flow-node">
+        <div class="node-icon" id="iconNightGrid">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#8fa3c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+        </div>
+        <div class="node-val" id="snGrid">0.0 kW</div>
+        <div class="node-lbl">Grid Import</div>
+      </div>
+
+    </div>
+    <div id="nStatus" style="text-align:center;font-size:10px;font-weight:600;color:var(--text-3);letter-spacing:1px;text-transform:uppercase;margin-top:14px;"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Daily Financials</div>
+    <div class="fin-row"><span>Solar Feed-in Credits</span><span style="color:var(--green)" id="sfCredits">+$0.00</span></div>
+    <div class="fin-row"><span>Supply &amp; Grid Costs</span><span style="color:var(--red)" id="sfCosts">-$0.00</span></div>
+    <div class="fin-row"><span style="font-weight:600;">Daily Net</span><span id="sfNet">-$0.00</span></div>
+    <div class="monthly-bill">
+      <div class="bill-lbl">Estimated Monthly Bill</div>
+      <div class="bill-amt" id="mBillSim">$0.00</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════ PRICING ══════════ -->
+<div id="tab-pricing" class="panel">
+
+  <div class="card">
+    <div class="card-header">Configuration</div>
+    <div class="mode-row">
+      <button class="mode-btn active" onclick="setMode('both',this)">Solar + Battery</button>
+      <button class="mode-btn" onclick="setMode('solar',this)">Solar Only</button>
+      <button class="mode-btn" onclick="setMode('battery',this)">Battery Only</button>
+    </div>
+    <div id="solarInputs">
+      <div class="field"><label>System Size</label><select id="sysSize" onchange="calc()"></select></div>
+      <div class="field"><label>Panel Specification</label>
+        <select id="pnlType" onchange="calc()">
+          <option value="0">Risen 475W — Standard</option>
+          <option value="0.05">Jinko 510W — +5%</option>
+          <option value="0.09">Aiko 465W — +9%</option>
+          <option value="0.10">Aiko 475W — +10%</option>
+        </select>
+      </div>
+    </div>
+    <div id="batInputs">
+      <div class="g2" style="margin-top:12px;">
+        <div class="field"><label>Phase</label>
+          <select id="phase" onchange="syncInverters()">
+            <option value="1">Single Phase</option>
+            <option value="3">Three Phase</option>
+          </select>
+        </div>
+        <div class="field"><label>Hardware Brand</label>
+          <select id="bat" onchange="syncInverters()">
+            <option value="sig">SigEnergy</option>
+            <option value="goodwe">GoodWe</option>
+            <option value="alpha">Alpha ESS</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>Inverter Size</label><select id="invSize" onchange="syncBatteries()"></select></div>
+      <div class="field"><label>Battery Capacity</label><select id="batSize" onchange="calc()"></select></div>
+      <div class="field"><label>Cabling Distance</label><select id="cabling" onchange="calc()"></select></div>
+    </div>
+  </div>
+
+  <div class="card" id="roofSection">
+    <div class="card-header">Roof & Access</div>
+    <div class="field-row"><span>Tile Roof ($20/panel)</span><input type="number" class="sm roof-qty" data-cost="20" value="0" oninput="calc()"></div>
+    <div class="field-row"><span>Spanish Tiles ($40/panel)</span><input type="number" class="sm roof-qty" data-cost="40" value="0" oninput="calc()"></div>
+    <div class="field-row"><span>Two Storey ($20/panel)</span><input type="number" class="sm roof-qty" data-cost="20" value="0" oninput="calc()"></div>
+    <div class="field-row"><span>Old Panel Removal ($40/panel)</span><input type="number" class="sm roof-qty" data-cost="40" value="0" oninput="calc()"></div>
+    <div class="field-row"><span>Landscape Orientation ($20/panel)</span><input type="number" class="sm roof-qty" data-cost="20" value="0" oninput="calc()"></div>
+    <div class="field-row"><span>Kliplock Roof ($40/panel)</span><input type="number" class="sm roof-qty" data-cost="40" value="0" oninput="calc()"></div>
+    <div class="field-row"><span>Steep Pitch 25–34° ($40/panel)</span><input type="number" class="sm roof-qty" data-cost="40" value="0" oninput="calc()"></div>
+    <div class="field-row"><span>Optimisers ($100 each)</span><input type="number" class="sm" id="optiQty" value="0" oninput="calc()"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Additional Works</div>
+    <select id="multiExtras" class="multi-select" multiple onchange="calc()">
+      <optgroup label="Infrastructure">
+        <option value="100">Meter Isolator — $100</option>
+        <option value="100">Switch Enclosure — $100</option>
+        <option value="250">External Sub board 1P — $250</option>
+        <option value="500">External Sub board 3P — $500</option>
+        <option value="700">Internal Sub board — $700</option>
+        <option value="250">Surge Protection 1P — $250</option>
+        <option value="500">No Main Switch 1P — $500</option>
+        <option value="3000">No Main Switch 3P — $3,000</option>
+        <option value="1500">Meter Board (Asbestos) — $1,500</option>
+        <option value="5000">Full Meter Box Replacement — $5,000</option>
+      </optgroup>
+      <optgroup label="Monitoring & Export">
+        <option value="100">1P Fixed Export — $100</option>
+        <option value="300">3P Fixed Export — $300</option>
+        <option value="300">1P Flexible Export — $300</option>
+        <option value="600">2P Flexible Export — $600</option>
+        <option value="500">1P HK1000 Consumption — $500</option>
+        <option value="500">3P HK3000 Consumption — $500</option>
+        <option value="500">2P Alpha DTSU Meter — $500</option>
+        <option value="250">SIG Power Meter 1P — $250</option>
+        <option value="500">SIG Power Meter 3P — $500</option>
+        <option value="200">SIG Sub1G Transmitter — $200</option>
+        <option value="1500">1P Existing Catchpower — $1,500</option>
+        <option value="1750">3P Existing Catchpower — $1,750</option>
+      </optgroup>
+      <optgroup label="Height & Access">
+        <option value="850">EWP 13kW/Day — $850</option>
+        <option value="1300">Cherry Picker — $1,300</option>
+        <option value="1000">Height Split — $1,000</option>
+        <option value="1000">Catenary Wire 5m — $1,000</option>
+        <option value="1500">Catenary Wire 10m — $1,500</option>
+        <option value="1000">Travel 100–200km — $1,000</option>
+        <option value="3000">Travel 200–300km — $3,000</option>
+        <option value="5000">Travel 300–500km — $5,000</option>
+      </optgroup>
+      <optgroup label="Specialised">
+        <option value="200">Alpha Switch — $200</option>
+        <option value="200">Bollards (×2) — $200</option>
+        <option value="200">Cement Sheet — $200</option>
+        <option value="200">Form Ply — $200</option>
+        <option value="300">Site Visit — $300</option>
+        <option value="300">Hot Water Timer — $300</option>
+        <option value="500">Battery Removal (Retain) — $500</option>
+        <option value="1000">Battery Removal (Dispose) — $1,000</option>
+      </optgroup>
+    </select>
+    <div class="field-row" style="margin-top:10px;"><span>RCD Type A ($50 each)</span><input type="number" class="sm" id="rcdQty" value="0" oninput="calc()"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Applied Incentives</div>
+    <div class="field">
+      <label>Green Home Discount</label>
+      <div class="rebate-row">
+        <input type="number" class="rebate-input" id="epiPercInput" min="0" max="80" step="1" value="0" placeholder="0" oninput="syncEpiFromInput();calc()">
+        <div class="rebate-display">
+          <div class="rebate-display-lbl">Discount Value</div>
+          <div class="rebate-display-val" id="epiDollarDisplay">$0</div>
+        </div>
+      </div>
+      <input type="hidden" id="epiPerc" value="0">
+    </div>
+    <div class="field" style="margin-top:4px;">
+      <label>Preferred Client Adjustment</label>
+      <div class="rebate-row">
+        <input type="number" class="rebate-input" id="flatDiscount" min="0" step="50" value="0" placeholder="0" style="color:var(--amber)!important;" oninput="calc()">
+        <div class="rebate-display">
+          <div class="rebate-display-lbl">Adjustment Value</div>
+          <div class="rebate-display-val amber" id="flatDollarDisplay">$0</div>
+        </div>
+      </div>
+    </div>
+    <div class="extra-grid">
+      <div id="signBtn" class="extra-btn" style="grid-column:span 2;" onclick="toggleBtn(this)">Sign-on-Day Incentive</div>
+    </div>
+  </div>
+
+  <!-- FINANCE TERMS -->
+  <div class="card">
+    <div class="card-header">Finance Terms</div>
+    <div class="g2">
+      <div class="field">
+        <label>Interest Rate (% p.a.)</label>
+        <input type="number" id="interestRate" min="0" max="30" step="0.01" value="7.99" placeholder="7.99" oninput="calc()">
+      </div>
+      <div class="field">
+        <label>Loan Term</label>
+        <select id="loanTerm" onchange="calc()">
+          <option value="104">2 years</option>
+          <option value="156">3 years</option>
+          <option value="260" selected>5 years</option>
+          <option value="364">7 years</option>
+          <option value="520">10 years</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRICE REVEAL -->
+  <div class="price-reveal">
+    <div class="pr-label">Standard Rate</div>
+    <div class="pr-book" id="bookPrice">$0</div>
+    <div class="pr-net" id="netPrice">$0</div>
+    <div class="pr-disc" id="dcLabel" style="display:none;"></div>
+    <div class="pr-disc" id="epiLabel" style="display:none;"></div>
+    <div class="pr-disc" id="flatLabel" style="display:none;"></div>
+    <div class="pr-disc" id="signLabel" style="display:none;"></div>
+    <div class="pr-weekly" id="weekPayment">$0.00 / week</div>
+    <div id="weeklyInterestNote" style="display:none;font-size:10px;color:var(--text-3);margin-top:5px;font-weight:500;">incl. <span id="weeklyInterestRate"></span>% p.a. interest · <span id="weeklyLoanTerm"></span></div>
+  </div>
+
+  <!-- SMART BUYER PROTECTION -->
+  <div class="card">
+    <div class="card-header">Your Protection Summary</div>
+    <div style="font-size:11px;color:var(--text-3);line-height:1.6;margin-bottom:16px;">What separates a quality installation from an average one. Worth understanding before comparing quotes.</div>
+    <button style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text-2);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;padding:13px;width:100%;cursor:pointer;transition:all .2s;" onclick="vReveal()">View Protection Summary</button>
+    <div id="analysisResult" style="display:none;margin-top:16px;">
+      <div class="protect-row">
+        <div class="protect-icon">🔧</div>
+        <div class="protect-body">
+          <div class="protect-title">Ongoing Maintenance Cover <span style="font-size:10px;color:var(--text-3);font-weight:400;">(10-year warranty)</span></div>
+          <div class="protect-desc">Most solar systems need 2–3 electrician check-ups over a decade — industry call-out rates run $700–$900 each. With Best Solar's warranty, those visits are fully covered under your agreement.</div>
+          <div class="protect-val">Covered value: $1,400 – $2,700</div>
+        </div>
+      </div>
+      <div class="protect-row">
+        <div class="protect-icon">⚡</div>
+        <div class="protect-body">
+          <div class="protect-title">24–48 Hour Response Guarantee</div>
+          <div class="protect-desc">Industry standard is up to two weeks to action a customer service request after it's raised. Best Solar responds within 24–48 hours. The value below represents what your system produces during a standard 2-week industry action window — energy you don't lose because we move faster.</div>
+          <div class="protect-val" id="vWaitLoss">Calculating…</div>
+        </div>
+      </div>
+      <div class="protect-row">
+        <div class="protect-icon">📋</div>
+        <div class="protect-body">
+          <div class="protect-title">Dual-Licensed Installation Team</div>
+          <div class="protect-desc">Best Solar holds both Builder and Electrical licences in-house. Many competitors subcontract one or both — which can complicate warranty claims and compliance certificates down the line.</div>
+          <div class="protect-val" style="color:var(--green);">✓ Included as standard</div>
+        </div>
+      </div>
+      <div class="protect-total">
+        <div class="pt-label">Total 10-Year Protection Value</div>
+        <div class="pt-val" id="vTotalRisk">$0</div>
+      </div>
+      <div class="rank-bar">
+        <div class="rank-item"><strong>#1</strong>Battery Installer SA</div>
+        <div class="rank-item"><strong>#2</strong>Solar Installer SA</div>
+        <div class="rank-item"><strong>700+</strong>Google Reviews</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════ COMPARE ══════════ -->
+<div id="tab-compare" class="panel">
+
+  <div class="card">
+    <div class="card-header">Weekly Cost Comparison</div>
+    <div class="field">
+      <label>Current Annual Power Bill ($)</label>
+      <input type="number" id="yearlyBill" value="2400" oninput="runFinalComp()">
+    </div>
+    <div id="cmpExplainer" style="font-size:11px;color:var(--text-3);line-height:1.65;margin-bottom:14px;padding:10px 13px;background:var(--surface2);border-radius:10px;border:1px solid var(--border);">
+      <strong style="color:var(--text-2);">Current</strong> — your annual bill divided by 52 weeks.<br>
+      <strong style="color:var(--text-2);">Years 1–5</strong> — weekly finance repayment (incl. interest) plus projected energy bill.<br>
+      <strong style="color:var(--text-2);">Year 6 onwards</strong> — energy bill only. System fully paid off, repayments drop to zero.
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+      <div class="comp-box">
+        <div class="comp-lbl">Current</div>
+        <div class="comp-val" id="nowWeek">—</div>
+        <div class="comp-sub">per week<br>bills only</div>
+      </div>
+      <div class="comp-box highlight">
+        <div class="comp-lbl" style="color:var(--green);" id="cmpLabel1">Years 1–5</div>
+        <div class="comp-val" style="color:var(--green);" id="futureWeek">—</div>
+        <div class="comp-sub">per week<br>finance + bills</div>
+      </div>
+      <div class="comp-box" style="border-color:rgba(0,214,143,0.4);background:var(--green-dim);">
+        <div class="comp-lbl" style="color:var(--green);" id="cmpLabel2">Year 6+</div>
+        <div class="comp-val" style="color:var(--green);" id="year6Week">—</div>
+        <div class="comp-sub">per week<br>bills only ✓</div>
+      </div>
+    </div>
+
+    <!-- 10-YEAR TOTAL SAVINGS -->
+    <div id="tenYearBanner" style="display:none;margin-top:10px;background:linear-gradient(135deg,var(--surface3),var(--surface));border:1.5px solid rgba(0,214,143,0.3);border-radius:14px;padding:16px 18px;">
+      <div style="font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--green);margin-bottom:8px;">Estimated 10-Year Total Savings</div>
+      <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;">
+        <div id="tenYearSaving" style="font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:700;color:var(--green);letter-spacing:-1.5px;">$0</div>
+        <div style="font-size:11px;color:var(--text-3);">vs staying on the grid</div>
+      </div>
+      <div style="font-size:10px;color:var(--text-3);margin-top:6px;line-height:1.6;" id="tenYearBreakdown"></div>
+    </div>
+
+    <div class="lifestyle-box" id="habitSwapFuture">
+      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--green);margin-bottom:12px;text-align:center;" id="lifestyleTitle">What this means for you</div>
+      <div id="lifestyleContent" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Property Value Projection</div>
+    <div class="field"><label>Estimated Current Home Value ($)</label>
+      <input type="number" id="homeVal" placeholder="Enter home value…" oninput="runFinalComp()">
+    </div>
+    <div class="g2" style="margin-top:8px;">
+      <div class="comp-box"><div class="comp-lbl">Current Value</div><div class="comp-val" id="valToday">—</div></div>
+      <div class="comp-box highlight"><div class="comp-lbl" style="color:var(--green);">With Solar</div><div class="comp-val" style="color:var(--green);" id="valAfter">—</div></div>
+    </div>
+    <div class="equity-stat" id="equityStatBlock" style="display:none;">
+      <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;color:var(--text-3);">Estimated Asset Appreciation</div>
+      <div class="equity-gain" id="ebGain">+$0</div>
+      <div style="font-size:11px;color:var(--text-3);margin-top:4px;">Based on 20× annual energy savings — a widely used property valuation methodology.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════ FINALISATION ══════════ -->
+<div id="tab-close" class="panel">
+  <div class="fin-card">
+
+    <div id="initialState">
+      <div class="fin-q">Ready to move forward?</div>
+      <div class="fin-sub">We've reviewed your energy profile, system configuration, and long-term financial position together. The next step is to confirm this agreement — do you want to proceed?</div>
+      <div class="choice-row" id="initialButtons">
+        <button class="btn-no" onclick="handleNo()">Not Yet</button>
+        <button class="btn-yes" onclick="handleYes()">Yes, Let's Proceed ✓</button>
+      </div>
+    </div>
+
+    <div id="rejectionArea" class="feedback-area">
+      <button class="back-btn" onclick="goBackToInitial()">← Back</button>
+      <div class="concerns-title">What's on your mind?</div>
+
+      <button class="obj-btn" onclick="showRebuttal('ob-quote')">I'd like to look at other quotes first</button>
+      <div id="ob-quote" class="rebuttal-box">
+        <p>That's a completely reasonable approach. Something worth knowing: research consistently shows that around 70% of homeowners who go solar end up choosing the first company they sat down with — because once the numbers are properly laid out, the decision tends to be clear.</p>
+        <p>What we find is that 65% of our customers choose to proceed on the day — not from pressure, but because the data makes sense. You've already seen your simulation, your weekly comparison, and the equity projection. The system is sized specifically for your home and usage.</p>
+        <p>Every week of delay is a week you're still paying full grid rates while your system could already be running.</p>
+        <button class="rebuttal-cta" onclick="handleYes()">I'm comfortable to proceed ✓</button>
+        <button onclick="triggerReport()" style="margin-top:8px;width:100%;background:rgba(0,214,143,0.08);border:1px solid rgba(0,214,143,0.25);color:var(--green);border-radius:10px;padding:11px;font-weight:600;font-size:12px;cursor:pointer;font-family:'Inter',sans-serif;">Generate Report</button>
+      </div>
+
+      <button class="obj-btn" onclick="showRebuttal('ob-budget')">The cost feels like a lot right now</button>
+      <div id="ob-budget" class="rebuttal-box">
+        <p>That's fair — it's a significant number on paper. Here's a way to think about it: imagine you paid $300 a week to lease a car. You drive it, you depend on it, but after five years you hand the keys back and own nothing. That's exactly what's happening with your electricity bill right now.</p>
+        <p>Redirecting that same weekly amount into solar means you're building a permanent energy asset — one that, as you saw in the comparison, also adds directly to your property value. Unlike almost every other purchase, this one pays you back.</p>
+        <button class="rebuttal-cta" onclick="handleYes()">I'm comfortable to proceed ✓</button>
+        <button onclick="triggerReport()" style="margin-top:8px;width:100%;background:rgba(0,214,143,0.08);border:1px solid rgba(0,214,143,0.25);color:var(--green);border-radius:10px;padding:11px;font-weight:600;font-size:12px;cursor:pointer;font-family:'Inter',sans-serif;">Generate Report</button>
+      </div>
+
+      <button class="obj-btn" onclick="showRebuttal('ob-spouse')">I need to discuss this with my partner / family</button>
+      <div id="ob-spouse" class="rebuttal-box">
+        <p>Absolutely — a decision like this should feel right for the whole household. I'll send you the full interactive summary right now so you can walk through it together. The energy simulation, weekly comparison, and equity projection are all there in one place.</p>
+        <p>If they're on board, we can hold today's pricing for 48 hours with a simple intent form — no deposit required. That way, nothing changes while you have that conversation.</p>
+        <button class="rebuttal-cta" onclick="handleYes()">Hold the price while I discuss ✓</button>
+        <button onclick="triggerReport()" style="margin-top:8px;width:100%;background:rgba(0,214,143,0.08);border:1px solid rgba(0,214,143,0.25);color:var(--green);border-radius:10px;padding:11px;font-weight:600;font-size:12px;cursor:pointer;font-family:'Inter',sans-serif;">Generate Report</button>
+      </div>
+
+      <div style="text-align:center;margin-top:20px;padding-top:18px;border-top:1px solid var(--border);">
+        <div style="font-size:12px;color:var(--text-3);margin-bottom:12px;">Ready to take the next step?</div>
+        <button class="btn-yes" style="width:100%;padding:17px;" onclick="handleYes()">I'm happy to go ahead with this solution ✓</button>
+        <button onclick="triggerReport()" style="margin-top:10px;width:100%;background:rgba(0,214,143,0.08);border:1px solid rgba(0,214,143,0.25);color:var(--green);border-radius:14px;padding:13px;font-weight:600;font-size:13px;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s;">Generate Report</button>
+      </div>
+    </div>
+
+    <div id="successArea" class="feedback-area">
+      <button class="back-btn" onclick="goBackToInitial()">← Back</button>
+      <div class="congrats-text" id="congratsMsg">Congratulations on taking this step.</div>
+      <button class="final-cta" onclick="openPylonModal('confirmed')">📋 Confirm &amp; Proceed to Agreement</button>
+      <button class="secondary-cta" id="sleepBtn" onclick="handleSleep()">I'd like to sleep on it first</button>
+      <div id="sleepMsg" class="sleep-msg">
+        Completely understood. We can hold today's pricing for 48 hours with a simple intent form — no deposit, no obligation. Your figures stay exactly as shown while you take the time you need.
+        <div style="margin-top:12px;"><button class="final-cta" style="font-size:12px;padding:13px;" onclick="openPylonModal('held')">📋 Hold My Price for 48 Hours</button></div>
+      </div>
+      <button onclick="triggerReport()" style="margin-top:14px;width:100%;background:rgba(0,214,143,0.08);border:1px solid rgba(0,214,143,0.25);color:var(--green);border-radius:14px;padding:13px;font-weight:600;font-size:13px;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s;">Generate Report</button>
+    </div>
+
+  </div>
+</div>
+
+</div><!-- end panels-track -->
+</div><!-- end panels-viewport -->
+
+<!-- PYLON MODAL -->
+<div class="modal-overlay" id="pylonModal">
+  <div class="modal-box">
+    <div class="modal-icon" id="pylonModalIcon">📋</div>
+    <div class="modal-title" id="pylonModalTitle">Proposal Ready</div>
+    <div class="modal-sub" id="pylonModalSub">Draft the Pylon proposal using the details below.</div>
+    <div id="pylonModalDetails"></div>
+    <div class="modal-actions">
+      <button class="modal-primary" onclick="downloadPDF()">⬇ Download Summary</button>
+      <button class="modal-secondary" onclick="closePylonModal()">Dismiss</button>
+    </div>
+  </div>
+</div>
+
+<div class="stamp">Best Solar & Batteries · Solar Suite · v9.0</div>
+</div><!-- end .app -->
+
+<!-- PDF REPORT -->
+<div class="pdf-report" id="pdfReport"></div>
+
+<script>
+let sunH=2.5,avgMonthlySim=0,globalWeekly=0,globalKw=0,currentMode='both';
+
+const TAB_IDS=['myday','dashboard','pricing','compare','close'];
+const TAB_NAMES=['My Day','Dashboard','Pricing','Compare','Finalisation'];
+let currentTabIdx=0;
+
+// ── EXPANDABLE SECTIONS ──
+function mdExpand(bodyId, chevId){
+  const body=document.getElementById(bodyId);
+  const chev=document.getElementById(chevId);
+  if(!body) return;
+  body.classList.toggle('open');
+  if(chev) chev.classList.toggle('open');
+}
+
+// ── APPOINTMENT CARD EXPAND ──
+function acnToggle(bodyId, chevId){
+  const body = document.getElementById(bodyId);
+  const chev = document.getElementById(chevId);
+  const lbl  = document.getElementById(bodyId+'-lbl');
+  if(!body) return;
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open');
+  if(chev) chev.classList.toggle('open');
+  if(lbl)  lbl.textContent = isOpen ? 'Setter notes & call' : 'Hide details';
+}
+
+function acnShowPrompt(i){
+  const p = document.getElementById('mdPrompt'+i);
+  if(p) p.style.display = p.style.display === 'none' ? 'block' : 'none';
+}
+
+// ── SCHED CARD EXPAND ──
+function scToggle(id, chevId){
+  const el=document.getElementById(id);
+  if(!el) return;
+  const isOpen=el.classList.contains('open');
+  el.classList.toggle('open');
+  // chevron by passed id
+  const chev=chevId ? document.getElementById(chevId) : document.getElementById(id+'-ico');
+  if(chev) chev.classList.toggle('open');
+  // label
+  const lbl=document.getElementById(id+'-lbl');
+  if(lbl) lbl.textContent=isOpen?'Setter notes & call':'Hide notes';
+  // toggle preview chips — hide when expanded
+  const preview=document.getElementById(id+'p');
+  if(preview) preview.style.display=isOpen?'flex':'none';
+}
+
+function scTogglePrompt(i){
+  const p=document.getElementById('mdPrompt'+i);
+  if(p) p.style.display=p.style.display==='none'?'block':'none';
+}
+
+// ── COUNTDOWN TO 10:44 ──
+function mdUpdateCountdown(){
+  const el=document.getElementById('mdCountdown');
+  if(!el) return;
+  const now=new Date();
+  const leave=new Date(now);
+  leave.setHours(10,44,0,0);
+  const diff=leave-now;
+  if(diff<=0){el.textContent='Now!';el.style.color='var(--red)';return;}
+  const mins=Math.floor(diff/60000);
+  const secs=Math.floor((diff%60000)/1000);
+  el.textContent=mins+'m '+secs+'s';
+}
+setInterval(mdUpdateCountdown,1000);
+mdUpdateCountdown();
+function mdUpdateClock(){
+  const now=new Date();
+  const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const el=document.getElementById('mdDate');
+  if(el) el.textContent=days[now.getDay()]+', '+now.getDate()+' '+months[now.getMonth()]+' · Adelaide, SA';
+}
+mdUpdateClock();
+
+// ── MY DAY: WEATHER ──
+async function mdFetchWeather(){
+  try{
+    let lat=-34.9285,lon=138.6007;
+    try{
+      const pos=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{timeout:3000}));
+      lat=pos.coords.latitude; lon=pos.coords.longitude;
+    }catch(e){}
+    const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weathercode,windspeed_10m,relative_humidity_2m&hourly=precipitation_probability&timezone=auto&forecast_days=1`;
+    const r=await fetch(url);
+    const d=await r.json();
+    const temp=Math.round(d.current.temperature_2m);
+    const code=d.current.weathercode;
+    const wind=d.current.windspeed_10m;
+    const hum=d.current.relative_humidity_2m;
+    const conds={0:'Clear skies',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Foggy',51:'Light drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',80:'Rain showers',95:'Thunderstorms'};
+    document.getElementById('mdTemp').textContent=temp+'°';
+    document.getElementById('mdCond').textContent=conds[code]||'Clear';
+    document.getElementById('mdDetail').textContent='Wind '+wind+'km/h · Humidity '+hum+'%';
+    // Rain check
+    const now=new Date();
+    const hrs=d.hourly.precipitation_probability,times=d.hourly.time;
+    let rainT='';
+    for(let i=0;i<Math.min(10,hrs.length);i++){
+      if(new Date(times[i])>now&&hrs[i]>50){rainT=new Date(times[i]).getHours()+':00';break;}
+    }
+    const rainEl=document.getElementById('mdRain'),clearEl=document.getElementById('mdClear');
+    if(rainT){rainEl.textContent='🌧 Rain likely around '+rainT+' — plan accordingly';rainEl.classList.add('show');clearEl.style.display='none';}
+    else if(code<=2){clearEl.style.display='block';rainEl.classList.remove('show');}
+    else{clearEl.style.display='none';rainEl.classList.remove('show');}
+  }catch(e){
+    document.getElementById('mdTemp').textContent='--°';
+    document.getElementById('mdCond').textContent='Adelaide, SA';
+    document.getElementById('mdDetail').textContent='Get out there and close';
+    document.getElementById('mdClear').style.display='block';
+  }
+}
+mdFetchWeather();
+
+// ── MY DAY: WELLNESS ──
+const mdWState=[false,false,false,true];
+const mdWLabels=[['Water','Water ✓'],['Food','Fuelled ✓'],['Dressed','Sharp ✓'],['Sleep ✓','Sleep ✓']];
+function mdToggleWell(i){
+  if(i===4) return;
+  const idx=i-1;
+  mdWState[idx]=!mdWState[idx];
+  const card=document.getElementById('mdW'+i);
+  const lbl=document.getElementById('mdWL'+i);
+  if(mdWState[idx]){card.className='well-card done';lbl.textContent=mdWLabels[idx][1];}
+  else{card.className=idx===1?'well-card warn':'well-card';lbl.textContent=mdWLabels[idx][0];}
+}
+
+// ── MY DAY: CALL LOGGING ──
+const mdCallState={};
+const mdCallOutcome={};
+
+function mdCallTapped(i){
+  // Record call initiated time and show log button after 3 seconds
+  mdCallState[i]={initiated:Date.now(),outcome:null};
+  const cs=document.getElementById('mdCS'+i);
+  if(cs){cs.textContent='Calling...';cs.className='call-status';}
+  setTimeout(()=>{
+    const lb=document.getElementById('mdLB'+i);
+    if(lb) lb.style.display='block';
+    const csel=document.getElementById('mdCS'+i);
+    if(csel&&csel.textContent==='Calling...') csel.textContent='Tap to log outcome';
+  },3000);
+}
+
+function mdTogglePrompt(i){
+  const p=document.getElementById('mdPrompt'+i);
+  if(p) p.style.display=p.style.display==='none'?'block':'none';
+}
+
+function mdSelectOutcome(i,outcome,el){
+  mdCallOutcome[i]=outcome;
+  const opts=el.closest('.cp-opts').querySelectorAll('.cp-opt');
+  opts.forEach(o=>{o.className='cp-opt';});
+  el.className='cp-opt sel'+(outcome==='no-answer'?' no':outcome==='vm'?' vm':'');
+}
+
+function mdLogCall(i){
+  const outcome=mdCallOutcome[i]||'unknown';
+  const notes=document.getElementById('mdNote'+i)?.value||'';
+  const duration=mdCallState[i]?Math.round((Date.now()-mdCallState[i].initiated)/1000):0;
+
+  // Update UI
+  const cs=document.getElementById('mdCS'+i);
+  const card=document.getElementById('mdAppt'+i);
+  const prompt=document.getElementById('mdPrompt'+i);
+
+  const labels={'connected':'✓ Connected','no-answer':'📵 No answer','vm':'📬 Voicemail left','wrong':'❌ Wrong number','unknown':'Call logged'};
+  const classes={'connected':'call-status connected','no-answer':'call-status no-answer','vm':'call-status vm','wrong':'call-status'};
+
+  if(cs){cs.textContent=labels[outcome]+' · '+Math.floor(duration/60)+'m'+('0'+duration%60).slice(-2)+'s';cs.className=classes[outcome]||'call-status';}
+  if(card&&outcome==='connected') card.className='md-appt called';
+  if(prompt) prompt.style.display='none';
+
+  // Log to console (would go to Supabase in production)
+  console.log('Call logged:',{appt:i,outcome,notes,duration,time:new Date().toISOString()});
+}
+
+// ── MY DAY: AI COACH ──
+async function mdSendCoach(){
+  const input=document.getElementById('mdCoachInput');
+  const msg=input.value.trim();
+  if(!msg) return;
+  input.value='';
+  const bubble=document.getElementById('mdCoachMsg');
+  const typing=document.getElementById('mdCoachTyping');
+  bubble.innerHTML='<strong>You:</strong> '+msg;
+  typing.style.display='flex';
+  try{
+    const hour=new Date().getHours();
+    const tod=hour<12?'morning':hour<17?'afternoon':'evening';
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:180,
+        messages:[{role:'user',content:`You are a motivational AI coach built into Solar Suite, a solar sales app for Best Solar & Batteries in Adelaide, Australia. The rep's name is Musa. It is ${tod}. He has 4 appointments today and is on a 7-day close streak. Be brief, energetic, personal and practical. Max 55 words. No asterisks. Use his name. His message: "${msg}"`}]
+      })
+    });
+    const data=await resp.json();
+    const reply=data.content?.[0]?.text||"Keep pushing, Musa. You've got this.";
+    typing.style.display='none';
+    bubble.innerHTML=reply.replace(/Musa/g,'<strong>Musa</strong>');
+  }catch(e){
+    typing.style.display='none';
+    const fb=["That mindset wins deals, <strong>Musa</strong>. Go get it.","7-day streak doesn't happen by accident, <strong>Musa</strong>. Trust your process.","Every objection is just a question in disguise, <strong>Musa</strong>.","Fuel up and stay sharp, <strong>Musa</strong>. Your best close might be next."];
+    bubble.innerHTML=fb[Math.floor(Math.random()*fb.length)];
+  }
+}
+
+function getTabBtns(){
+  return document.querySelectorAll('#tabsRow .tab');
+}
+
+function updateIndicator(idx){
+  const indicator=document.getElementById('tabIndicator');
+  const tabs=getTabBtns();
+  const tab=tabs[idx];
+  if(!indicator||!tab) return;
+  const tabsRow=document.getElementById('tabsRow');
+  const rowRect=tabsRow.getBoundingClientRect();
+  const tabRect=tab.getBoundingClientRect();
+  indicator.style.left=(tabRect.left-rowRect.left+tabsRow.scrollLeft)+'px';
+  indicator.style.width=tabRect.width+'px';
+}
+
+function switchTab(idx){
+  if(idx<0||idx>=TAB_IDS.length) return;
+  currentTabIdx=idx;
+  // Slide panels track
+  const track=document.getElementById('panelsTrack');
+  if(track) track.style.transform=`translateX(-${idx*100}%)`;
+  // Update tab buttons
+  getTabBtns().forEach((t,i)=>{
+    t.classList.toggle('active',i===idx);
+  });
+  // Move indicator
+  requestAnimationFrame(()=>updateIndicator(idx));
+  updateNavArrows();
+}
+
+function navigateTab(dir){
+  switchTab(currentTabIdx+dir);
+}
+
+function updateNavArrows(){
+  const prev=document.getElementById('navPrev');
+  const next=document.getElementById('navNext');
+  if(prev) prev.style.opacity=currentTabIdx===0?'0.2':'1';
+  if(next) next.style.opacity=currentTabIdx===TAB_IDS.length-1?'0.2':'1';
+}
+
+// Touch swipe
+let touchStartX=0,touchStartY=0,touchStartTime=0;
+document.addEventListener('touchstart',e=>{
+  touchStartX=e.touches[0].clientX;
+  touchStartY=e.touches[0].clientY;
+  touchStartTime=Date.now();
+},{passive:true});
+document.addEventListener('touchend',e=>{
+  const dx=touchStartX-e.changedTouches[0].clientX;
+  const dy=Math.abs(touchStartY-e.changedTouches[0].clientY);
+  const dt=Date.now()-touchStartTime;
+  if(Math.abs(dx)>40&&dy<60&&dt<400) navigateTab(dx>0?1:-1);
+},{passive:true});
+
+// Trackpad horizontal scroll on tab bar
+let wheelCooldown=false;
+document.addEventListener('wheel',e=>{
+  if(Math.abs(e.deltaX)>Math.abs(e.deltaY)&&Math.abs(e.deltaX)>25){
+    e.preventDefault();
+    if(!wheelCooldown){
+      wheelCooldown=true;
+      navigateTab(e.deltaX>0?1:-1);
+      setTimeout(()=>wheelCooldown=false,500);
+    }
+  }
+},{passive:false});
+
+// Update indicator on resize/load
+window.addEventListener('resize',()=>requestAnimationFrame(()=>updateIndicator(currentTabIdx)));
+
+function setMode(mode,btn){
+  currentMode=mode;
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('solarInputs').style.display=mode==='battery'?'none':'block';
+  document.getElementById('batInputs').style.display=mode==='solar'?'none':'block';
+  document.getElementById('roofSection').style.display=mode==='battery'?'none':'block';
+  syncInverters();
+}
+
+function recommend(){
+  const u=parseFloat(document.getElementById('simUsage').value)||0;
+  const n=parseFloat(document.getElementById('simNight').value)/100;
+  document.getElementById('simKw').value=(u*0.52).toFixed(2);
+  document.getElementById('simBat').value=Math.ceil(u*n);
+  sim();
+}
+
+function setSeason(s,h){
+  sunH=h;
+  document.querySelectorAll('.s-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('btn-'+s).classList.add('active');
+  sim();
+}
+
+function setLit(el,on,type){
+  el.classList.remove('lit','lit-amber','lit-blue');
+  if(on) el.classList.add(type||'lit');
+  // also update the SVG stroke
+  const svg=el.querySelector('svg');
+  if(svg){
+    const col=on?(type==='lit-blue'?'#4db8ff':type==='lit-amber'?'#f5a623':'#00d68f'):'#8fa3c0';
+    svg.style.stroke=col;
+  }
+}
+
+function setFlow(trackEl,arrowEl,on,reverse){
+  trackEl.className='conn-track'+(on?(reverse?' reverse-flow':' active-flow'):'');
+  arrowEl.className='conn-arrow'+(on?(reverse?' rev':' fwd'):'');
+}
+
+function setBatVisual(fillEl,shellEl,pctEl,pct,colour){
+  fillEl.style.height=pct+'%';
+  fillEl.style.background=colour;
+  shellEl.style.borderColor=pct>10?colour:'var(--border2)';
+  pctEl.innerText=Math.round(pct)+'%';
+  pctEl.style.color=pct>10?colour:'var(--text-3)';
+}
+
+function sim(){
+  const u=parseFloat(document.getElementById('simUsage').value)||0;
+  const nP=parseFloat(document.getElementById('simNight').value)/100;
+  const kw=parseFloat(document.getElementById('simKw').value)||0;
+  const batS=parseFloat(document.getElementById('simBat').value)||1;
+  const fit=parseFloat(document.getElementById('simFit').value)||0;
+  const supply=parseFloat(document.getElementById('simSupply').value)||0;
+  const rate=parseFloat(document.getElementById('simRate').value)||0.38;
+
+  const dL=u*(1-nP), nL=u*nP;
+  const gen=kw*sunH;
+  let ext=gen-dL;
+  let dI=ext<0?Math.abs(ext):0;
+  let st=Math.min(Math.max(0,ext),batS);
+  let exK=Math.max(0,ext-st);
+  let nB=Math.min(nL,st);
+  let nI=Math.max(0,nL-st);
+  const batPct=Math.round((st/batS)*100);
+
+  // Update values
+  document.getElementById('sdSolar').innerText=gen.toFixed(1)+' kW';
+  document.getElementById('sdHome').innerText=dL.toFixed(1)+' kW';
+  document.getElementById('sdBat').innerText=st.toFixed(1)+' kW';
+  document.getElementById('sdGrid').innerText=exK.toFixed(1)+' kW';
+  document.getElementById('snHome').innerText=nL.toFixed(1)+' kW';
+  document.getElementById('snBat').innerText=nB.toFixed(1)+' kW';
+  document.getElementById('snGrid').innerText=nI.toFixed(1)+' kW';
+
+  // Daytime lighting
+  setLit(document.getElementById('iconSolar'),true,'lit');
+  setLit(document.getElementById('iconHome'),dL>0.1,'lit');
+  setLit(document.getElementById('iconBat'),st>0.1,'lit');
+  setLit(document.getElementById('iconGrid'),exK>0.1,'lit');
+  setFlow(document.getElementById('cSunHome'),document.querySelector('#cSunHome+.conn-arrow'),true,false);
+  setFlow(document.getElementById('cHomeBat'),document.getElementById('arHomeBat'),st>0.1,false);
+  setFlow(document.getElementById('cBatGrid'),document.getElementById('arBatGrid'),exK>0.1,false);
+
+  // Battery visual (day — showing stored energy)
+  setBatVisual(document.getElementById('batFillDay'),document.getElementById('batShellDay'),document.getElementById('batPctDay'),batPct,'#00d68f');
+
+  // Night lighting
+  setLit(document.getElementById('iconNightBat'),nB>0.1,'lit-blue');
+  setLit(document.getElementById('iconNightHome'),true,'lit');
+  setLit(document.getElementById('iconNightGrid'),nI>0.1,'lit-blue');
+  setFlow(document.getElementById('cNightBatHome'),document.getElementById('arNightBat'),nB>0.1,false);
+  setFlow(document.getElementById('cNightGridHome'),document.getElementById('arNightGrid'),nI>0.1,true);
+
+  // Night battery — shows discharge (remaining after night = st-nB)
+  const nightRemaining=Math.max(0,st-nB);
+  const nightPct=batS>0?Math.round((nightRemaining/batS)*100):0;
+  setBatVisual(document.getElementById('batFillNight'),document.getElementById('batShellNight'),document.getElementById('batPctNight'),nightPct,'#4db8ff');
+
+  // Status messages
+  let dMsg='';
+  if(gen===0) dMsg='NO SOLAR GENERATION';
+  else if(exK>0.5) dMsg='SURPLUS → EXPORTING TO GRID';
+  else if(st>0.5) dMsg='SURPLUS → CHARGING BATTERY';
+  else if(dI>0.5) dMsg='SOLAR + GRID SUPPLEMENTING LOAD';
+  else dMsg='SOLAR COVERING FULL LOAD';
+  document.getElementById('dStatus').innerText=dMsg;
+
+  let nMsg='';
+  if(nB>0.1&&nI<0.1) nMsg='BATTERY COVERING FULL NIGHT LOAD';
+  else if(nB>0.1&&nI>0.1) nMsg='BATTERY + GRID SUPPLEMENTING LOAD';
+  else nMsg='GRID COVERING FULL NIGHT LOAD';
+  document.getElementById('nStatus').innerText=nMsg;
+
+  const cred=exK*fit;
+  const cost=(dI+nI)*rate;
+  const net=(supply+cost)-cred;
+  avgMonthlySim=net*30.4;
+
+  document.getElementById('sfCredits').innerText='+$'+cred.toFixed(2);
+  document.getElementById('sfCosts').innerText='-$'+(supply+cost).toFixed(2);
+  document.getElementById('sfNet').innerText=(net<0?'+$':'-$')+Math.abs(net).toFixed(2);
+  document.getElementById('sfNet').style.color=net<0?'var(--green)':'var(--red)';
+  document.getElementById('mBillSim').innerText=(avgMonthlySim<0?'CR ':'')+'$'+Math.abs(avgMonthlySim).toFixed(2);
+  document.getElementById('mBillSim').style.color=avgMonthlySim<0?'var(--green)':'var(--text)';
+
+  runFinalComp();
+}
+
+// ── PRICING ──
+function toggleBtn(el){el.classList.toggle('active');calc();}
+function syncEpiFromInput(){
+  const v=Math.min(80,Math.max(0,parseFloat(document.getElementById('epiPercInput').value)||0));
+  document.getElementById('epiPerc').value=(v/100).toFixed(2);
+}
+
+const SOLAR=[
+  {p:9,kw:4.275,inv:5200,stc:1125.20},{p:10,kw:4.75,inv:5400,stc:1241.60},
+  {p:11,kw:5.225,inv:5500,stc:1396.80},{p:12,kw:5.7,inv:5700,stc:1513.20},
+  {p:13,kw:6.175,inv:5900,stc:1629.60},{p:14,kw:6.65,inv:6050,stc:1746.00},
+  {p:15,kw:7.125,inv:6100,stc:1901.20},{p:16,kw:7.6,inv:6250,stc:2017.60},
+  {p:17,kw:8.075,inv:6350,stc:2134.00},{p:18,kw:8.55,inv:6450,stc:2289.20},
+  {p:19,kw:9.025,inv:7100,stc:2405.60},{p:20,kw:9.5,inv:7250,stc:2522.00},
+  {p:21,kw:9.975,inv:7350,stc:2638.40},{p:22,kw:10.45,inv:7450,stc:2793.60},
+  {p:23,kw:10.925,inv:7550,stc:2910.00},{p:24,kw:11.4,inv:7700,stc:3026.40},
+  {p:25,kw:11.875,inv:7800,stc:3181.60},{p:26,kw:12.35,inv:8150,stc:3298.00},
+  {p:27,kw:12.825,inv:8250,stc:3414.40},{p:28,kw:13.775,inv:8650,stc:3686.00},
+  {p:29,kw:13.775,inv:8750,stc:3686.00},{p:30,kw:14.25,inv:9000,stc:3802.40},
+  {p:31,kw:14.72,inv:9400,stc:3918.80},{p:32,kw:15.2,inv:9700,stc:4074.00},
+  {p:33,kw:15.67,inv:9800,stc:4190.40},{p:34,kw:16.15,inv:10000,stc:4306.80},
+  {p:35,kw:16.62,inv:10200,stc:4423.20},{p:36,kw:17.1,inv:10350,stc:4578.40},
+  {p:37,kw:17.57,inv:10600,stc:4694.80},{p:38,kw:18.05,inv:10850,stc:4811.20},
+  {p:39,kw:18.52,inv:11150,stc:4927.60},{p:40,kw:19,inv:11400,stc:5082.80},
+  {p:41,kw:19.47,inv:11700,stc:5199.20},{p:42,kw:19.95,inv:12000,stc:5315.60}
+];
+
+const PB={
+  goodwe_1p:{"5":{8:9350,10:9950,15:13200,16:11550,20:15800,24:16550,25:18900,30:22000,32:21900,40:27500,48:32950},"8":{8:9800,10:10600,15:14000,16:12200,20:16600,24:17200,25:19700,30:22800,32:22550,40:28150,48:33600},"9.9":{8:9900,10:10700,15:14100,16:12300,20:16700,24:17300,25:19800,30:22900,32:22650,40:28250,48:33700}},
+  goodwe_3p:{"5":{8:10100,10:10750,15:14400,16:12350,20:17100,24:17400,25:20200,30:23300,32:22650,40:28250,48:33700},"8":{8:10300,10:10950,15:14600,16:12550,20:17300,24:17600,25:20400,30:23500,32:22850,40:28400,48:33900},"10":{8:9800,10:10350,15:14000,16:12500,20:16600,24:17500,25:19700,30:23100,32:22900,40:28450,48:33850},"15":{8:10200,10:10750,15:14500,16:12650,20:17100,24:17700,25:20200,30:23600,32:23000,40:28600,48:34000},"20":{8:10300,10:10850,15:14600,16:12750,20:17200,24:17750,25:20300,30:23700,32:23100,40:28700,48:34100},"25":{8:10350,10:10900,15:14650,16:12800,20:17250,24:17800,25:20350,30:23800,32:23200,40:28800,48:34150},"30":{8:10450,10:11000,15:14750,16:12900,20:17350,24:17900,25:20450,30:23900,32:23300,40:28900,48:34250}},
+  sig_1p:{"5":{8:9350,10:11500,15:15550,16:14600,20:19900,24:20600,25:24100,30:28500,32:26600,40:32500,48:37800},"10":{8:10750,10:12900,15:16950,16:16000,20:21300,24:22000,25:25400,30:29800,32:28000,40:33900,48:39200}},
+  sig_3p:{"5":{8:10350,10:12550,15:16550,16:15400,20:20800,24:20800,25:24950,30:29400,32:27600,40:33500,48:38700},"10":{8:10750,10:12900,15:16900,16:16000,20:21200,24:21200,25:25350,30:29850,32:28000,40:33900,48:39200},"15":{8:11650,10:13800,15:17800,16:17000,20:22100,24:22100,25:26200,30:30700,32:28900,40:34800,48:40100},"20":{8:12150,10:14300,15:18320,16:17500,20:22600,24:22600,25:26800,30:31200,32:29400,40:35300,48:40600},"25":{8:12800,10:14950,15:18950,16:18100,20:23250,24:23250,25:27400,30:31800,32:30000,40:35900,48:41200},"30":{8:13250,10:15450,15:19450,16:18600,20:23700,24:23700,25:27900,30:32350,32:30600,40:36500,48:41800}},
+  alpha:{5:7400,10:8150,13:9400,20:13850},
+  dc_disc:{goodwe_1p:{5:1200,8:1500,"9.9":1700},goodwe_3p:{5:1500,8:1700,10:1900,15:2100,20:2400,25:2800,30:3300},sig_1p:{5:1200,10:1700},sig_3p:{5:1500,10:1750,20:2400},alpha:{5:1200}},
+  cable_std:{free:0,tier1:500,tier2:750,tier3:1000},
+  cable_gw:{free:0,tier1:1500,tier2:2200,tier3:2500}
+};
+
+function populateSolar(){
+  const sys=document.getElementById('sysSize');
+  SOLAR.forEach((s,idx)=>sys.add(new Option(`${s.p} panels · ${s.kw} kW`,idx)));
+}
+
+function syncInverters(){
+  const ph=document.getElementById('phase').value;
+  const bat=document.getElementById('bat').value;
+  const inv=document.getElementById('invSize');
+  const cur=inv.value;
+  inv.innerHTML='';
+  const iS=(bat==='alpha')?[5]:(ph==='1'?Object.keys(PB[bat+'_1p']):Object.keys(PB[bat+'_3p']));
+  iS.forEach(s=>inv.add(new Option(s+' kW Inverter',s)));
+  if(iS.includes(cur)) inv.value=cur;
+  const cab=document.getElementById('cabling');
+  cab.innerHTML='';
+  const cD=(bat==='goodwe')?PB.cable_gw:PB.cable_std;
+  cab.add(new Option('0–10m Standard (Included)','free'));
+  cab.add(new Option(`10–20m (+$${cD.tier1})`,'tier1'));
+  cab.add(new Option(`20–30m (+$${cD.tier2})`,'tier2'));
+  cab.add(new Option(`30–40m (+$${cD.tier3})`,'tier3'));
+  syncBatteries();
+}
+
+function syncBatteries(){
+  const ph=document.getElementById('phase').value;
+  const bat=document.getElementById('bat').value;
+  const inv=document.getElementById('invSize').value;
+  const bS=document.getElementById('batSize');
+  bS.innerHTML='';
+  const bD=(bat==='alpha')?PB.alpha:(ph==='1'?PB[bat+'_1p'][inv]:PB[bat+'_3p'][inv]);
+  if(bD) Object.keys(bD).sort((a,b)=>a-b).forEach(s=>bS.add(new Option(s+' kWh',s)));
+  calc();
+}
+
+// Calculates weekly repayment using standard loan amortisation (weekly compounding)
+function calcWeeklyWithInterest(principal) {
+  const annualRate = parseFloat(document.getElementById('interestRate').value) || 0;
+  const termWeeks  = parseInt(document.getElementById('loanTerm').value) || 260;
+  if (annualRate <= 0 || !principal) return principal / termWeeks;
+  const r = annualRate / 100 / 52; // weekly rate
+  return principal * (r * Math.pow(1 + r, termWeeks)) / (Math.pow(1 + r, termWeeks) - 1);
+}
+
+function calc(){
+  const m=currentMode;
+  const sIdx=document.getElementById('sysSize').value;
+  const pT=parseFloat(document.getElementById('pnlType').value);
+  const inv=document.getElementById('invSize').value;
+  const bat=document.getElementById('bat').value;
+  const bS=document.getElementById('batSize').value;
+  const ph=document.getElementById('phase').value;
+  const cT=document.getElementById('cabling').value;
+  const epiP=parseFloat(document.getElementById('epiPerc').value);
+  const flatD=parseFloat(document.getElementById('flatDiscount').value)||0;
+
+  let tN=0,stc=0,dcD=0,epiD=0,sigD=0;
+
+  if(m!=='battery'){
+    const d=SOLAR[sIdx];
+    globalKw=d.kw; stc=d.stc;
+    tN+=d.inv+(d.kw*1000*pT);
+    document.querySelectorAll('.roof-qty').forEach(i=>tN+=(parseInt(i.value)*parseInt(i.dataset.cost)));
+    tN+=(parseInt(document.getElementById('optiQty').value)*100);
+  } else {globalKw=0;}
+
+  if(m!=='solar'){
+    const bD=(bat==='alpha')?PB.alpha:(ph==='1'?PB[bat+'_1p'][inv]:PB[bat+'_3p'][inv]);
+    tN+=(bD[bS]||0);
+    if(m==='both'&&SOLAR[sIdx]&&SOLAR[sIdx].kw>=4){
+      const dT=(bat==='alpha')?PB.dc_disc.alpha:PB.dc_disc[bat+'_'+ph+'p'];
+      dcD=(dT&&dT[inv])?dT[inv]:0;
+      tN-=dcD;
+    }
+    tN+=(bat==='goodwe'?PB.cable_gw[cT]:PB.cable_std[cT]);
+  }
+
+  tN+=(parseInt(document.getElementById('rcdQty').value)||0)*50;
+  for(let o of document.getElementById('multiExtras').selectedOptions) tN+=parseInt(o.value);
+
+  if(epiP>0){epiD=((globalKw+(m!=='solar'?parseFloat(bS):0))*1000*0.09)*epiP;tN-=epiD;}
+  tN-=flatD;
+  if(document.getElementById('signBtn').classList.contains('active')){sigD=(m==='both')?500:250;tN-=sigD;}
+
+  const bookRaw=Math.round(tN+stc+sigD+epiD+dcD+flatD);
+  const netRaw=Math.round(tN);
+
+  document.getElementById('bookPrice').innerText='$'+bookRaw.toLocaleString();
+  const nEl=document.getElementById('netPrice');
+  nEl.innerText='$'+netRaw.toLocaleString();
+  nEl.classList.remove('price-pop'); void nEl.offsetWidth; nEl.classList.add('price-pop');
+
+  const show=(id,cond,txt)=>{const e=document.getElementById(id);e.style.display=cond?'block':'none';if(cond)e.innerText=txt;};
+  show('dcLabel',dcD>0,'DC Couple Discount — −$'+dcD.toLocaleString());
+  show('epiLabel',epiD>0,'Green Home Discount — −$'+Math.round(epiD).toLocaleString());
+  show('flatLabel',flatD>0,'Preferred Client Adjustment — −$'+Math.round(flatD).toLocaleString());
+  show('signLabel',sigD>0,'Sign-on-Day Incentive — −$'+sigD.toLocaleString());
+
+  document.getElementById('epiDollarDisplay').innerText=epiD>0?'-$'+Math.round(epiD).toLocaleString():'$0';
+  document.getElementById('flatDollarDisplay').innerText=flatD>0?'-$'+Math.round(flatD).toLocaleString():'$0';
+
+  globalWeekly = calcWeeklyWithInterest(netRaw);
+  const termWeeks = parseInt(document.getElementById('loanTerm').value);
+  const termYears = termWeeks / 52;
+  const rate = parseFloat(document.getElementById('interestRate').value) || 0;
+  const totalRep = globalWeekly * termWeeks;
+  const intCost = totalRep - netRaw;
+  // Store for PDF use
+  window._totalRepayable = '$' + Math.round(totalRep).toLocaleString();
+  window._totalInterest = intCost > 0 ? '+$' + Math.round(intCost).toLocaleString() : '$0';
+  document.getElementById('weekPayment').innerText = '$' + globalWeekly.toFixed(2) + ' / week';
+  const noteEl = document.getElementById('weeklyInterestNote');
+  const termLabel = {104:'2 years',156:'3 years',260:'5 years',364:'7 years',520:'10 years'}[termWeeks] || (termWeeks/52)+'yr';
+  if (rate > 0) {
+    noteEl.style.display = 'block';
+    document.getElementById('weeklyInterestRate').innerText = rate.toFixed(2);
+    document.getElementById('weeklyLoanTerm').innerText = termLabel;
+  } else {
+    noteEl.style.display = 'none';
+  }
+  runFinalComp();
+}
+
+// ── COMPARE ──
+const ELEC_ESCALATION = 0.035; // 3.5% p.a. — Australian historical avg (AER/AEMO data)
+
+function runFinalComp(){
+  const oldY = parseFloat(document.getElementById('yearlyBill').value)||0;
+  const oldW = oldY/52;
+  const tw   = parseInt(document.getElementById('loanTerm').value)||260;
+  const ty   = Math.round(tw/52);
+  const nextYr = ty+1;
+
+  // Solar-reduced weekly bill (Year 1 baseline — sim result)
+  const solarBillW = avgMonthlySim/4.34;
+
+  // Boxes: use Year 1 values for display (escalation shown in 10yr calc)
+  const futureW = globalWeekly + solarBillW; // Years 1–ty
+  const postW   = solarBillW;                // Year ty+1 (bill only, Year 1 value shown)
+
+  // ── Dynamic labels ──
+  const l1 = document.getElementById('cmpLabel1');
+  const l2 = document.getElementById('cmpLabel2');
+  if(l1) l1.innerText = `Years 1–${ty}`;
+  if(l2) l2.innerText = `Year ${nextYr}+`;
+  const expl = document.getElementById('cmpExplainer');
+  if(expl) expl.innerHTML = `<strong style="color:var(--text-2);">Current</strong> — your annual bill ÷ 52.<br>`
+    + `<strong style="color:var(--text-2);">Years 1–${ty}</strong> — finance repayment + projected solar bill (Year 1 value).<br>`
+    + `<strong style="color:var(--text-2);">Year ${nextYr}+</strong> — energy bill only, repayments done. Assumes `
+    + `<strong style="color:var(--amber);">3.5% p.a.</strong> grid price escalation in 10-yr savings calc.`;
+
+  // ── Boxes ──
+  document.getElementById('nowWeek').innerText   = oldW>0    ? '$'+oldW.toFixed(2)    : '—';
+  document.getElementById('futureWeek').innerText = futureW>0 ? '$'+futureW.toFixed(2) : '—';
+  document.getElementById('year6Week').innerText  = postW>0   ? '$'+postW.toFixed(2)   : '—';
+
+  // ── 10-year savings with escalation ──
+  // Each year: grid cost (without solar) escalates; solar bill also escalates but solar offsets most of it.
+  // Assumption: solar system offsets the same kWh regardless of price; so the saving on offset units escalates too.
+  // We model: gridCostYr = oldY * (1+r)^y; solarBillYr = solarBillAnnual * (1+r)^y (residual bill escalates too)
+  const t10B = document.getElementById('tenYearBanner');
+  if(oldW>0.1 && (globalWeekly>0||solarBillW>0)){
+    const solarBillAnnual = avgMonthlySim*12;
+    let total10 = 0;
+    let breakdown10 = [];
+    for(let y=1;y<=10;y++){
+      const esc = Math.pow(1+ELEC_ESCALATION, y-1); // escalation multiplier
+      const gridCostY  = oldY * esc;         // what grid would cost in year y
+      const solarCostY = (y<=ty)
+        ? globalWeekly*52 + solarBillAnnual*esc   // repayment + escalated residual bill
+        : solarBillAnnual*esc;                     // just escalated residual bill post-loan
+      const savingY = gridCostY - solarCostY;
+      total10 += savingY;
+      breakdown10.push({y, gridCostY, solarCostY, savingY});
+    }
+    total10 = Math.round(total10);
+    t10B.style.display = 'block';
+    document.getElementById('tenYearSaving').innerText = (total10>=0?'':'−')+'$'+Math.abs(total10).toLocaleString();
+    document.getElementById('tenYearSaving').style.color = total10>=0?'var(--green)':'var(--red)';
+    // Breakdown: loan years avg vs post-loan avg
+    const duringAvg = Math.round(breakdown10.filter(b=>b.y<=ty).reduce((a,b)=>a+b.savingY,0)/ty);
+    const postYears = 10-ty;
+    const postAvg   = postYears>0 ? Math.round(breakdown10.filter(b=>b.y>ty).reduce((a,b)=>a+b.savingY,0)/postYears) : 0;
+    let bdText = `Yrs 1–${ty}: avg ${duringAvg>=0?'saving':'extra'} $${Math.abs(duringAvg).toLocaleString()}/yr`;
+    if(postYears>0) bdText += ` · Yr ${nextYr}–10: avg saving $${Math.abs(postAvg).toLocaleString()}/yr`;
+    bdText += ` · Grid escalation: 3.5%/yr (AER historical avg)`;
+    document.getElementById('tenYearBreakdown').innerText = bdText;
+
+    // ── Lifestyle section ──
+    renderLifestyle(total10, oldW, futureW, ty);
+  } else {
+    t10B.style.display = 'none';
+    document.getElementById('habitSwapFuture').style.display = 'none';
+  }
+
+  // ── Property value ──
+  const homeVal = parseFloat(document.getElementById('homeVal').value)||0;
+  const annSav  = Math.max(0, oldY-(avgMonthlySim*12));
+  const eGain   = annSav*20;
+  const vToday  = document.getElementById('valToday');
+  const vAfter  = document.getElementById('valAfter');
+  const eStat   = document.getElementById('equityStatBlock');
+  if(homeVal>0){
+    vToday.innerText = '$'+homeVal.toLocaleString();
+    vAfter.innerText = '$'+Math.round(homeVal+eGain).toLocaleString();
+    document.getElementById('ebGain').innerText = '+$'+Math.round(eGain).toLocaleString();
+    if(eStat) eStat.style.display='block';
+  } else {
+    vToday.innerText='—'; vAfter.innerText='—';
+    if(eStat) eStat.style.display='none';
+  }
+
+  // ── Dashboard monthly snapshot ──
+  const dBill   = document.getElementById('dashMonthlyBill');
+  const dSaving = document.getElementById('dashMonthlySaving');
+  const dLabel  = document.getElementById('dashSavingLabel');
+  const billVal = avgMonthlySim;
+  if(billVal!==0||solarBillW>0){
+    dBill.innerText = (billVal<0?'CR ':'')+'$'+Math.abs(billVal).toFixed(2);
+    dBill.style.color = billVal<0?'var(--green)':'var(--text)';
+    if(oldY>0){
+      const saving = oldY/12 - billVal;
+      dSaving.innerText = (saving>=0?'':'−')+'$'+Math.abs(saving).toFixed(2);
+      dSaving.style.color = saving>=0?'var(--green)':'var(--red)';
+      if(dLabel) dLabel.innerText = saving>=0?'saved vs current bill':'more than current bill';
+    } else {
+      dSaving.innerText = (billVal<=0?'CR ':'')+'$'+Math.abs(billVal).toFixed(2);
+      dSaving.style.color = billVal<=0?'var(--green)':'var(--text)';
+    }
+  }
+}
+
+function renderLifestyle(total10, oldW, futureW, ty){
+  const sBox    = document.getElementById('habitSwapFuture');
+  const title   = document.getElementById('lifestyleTitle');
+  const content = document.getElementById('lifestyleContent');
+
+  // Weekly cost difference during loan period
+  const weeklyDiff = futureW - oldW;
+  const weekSaving = -weeklyDiff; // positive = saving
+
+  if(total10 < 100 && weekSaving < 2){
+    sBox.style.display='none';
+    return;
+  }
+  sBox.style.display='block';
+
+  // Tiered lifestyle items based on 10-yr total saving
+  // Each item: {emoji, label, cost, period}
+  let items=[];
+  let headerText='';
+  let isPositive = total10 > 0;
+
+  if(!isPositive){
+    // Extra cost framing — weekly, small items
+    sBox.style.background='var(--surface2)';
+    sBox.style.border='1px solid var(--border)';
+    title.style.color='var(--text-3)';
+    const perWeek = Math.abs(weeklyDiff);
+    headerText = `During the ${ty}-year loan period, that's about:`;
+    if(perWeek < 8)    items=[{e:'☕',l:'coffees',n:Math.round(perWeek/6.50),sub:'$6.50 each'},{e:'🧃',l:'juices',n:Math.round(perWeek/4),sub:'$4 each'}];
+    else if(perWeek<20)items=[{e:'🍕',l:'pizza nights',n:Math.round(perWeek/18),sub:'$18 takeaway'},{e:'☕',l:'coffees',n:Math.round(perWeek/6.50),sub:'per week'}];
+    else               items=[{e:'🍽️',l:'dinners out',n:Math.round(perWeek/60),sub:'avg. $60/person'},{e:'🎬',l:'movie nights',n:Math.round(perWeek/25),sub:'$25 each'}];
+  } else {
+    // Saving framing — tiered by 10yr total
+    sBox.style.background='var(--green-dim)';
+    sBox.style.border='1px solid rgba(0,214,143,0.2)';
+    title.style.color='var(--green)';
+    if(total10 < 3000){
+      headerText='Over 10 years, your savings add up to:';
+      items=[
+        {e:'☕',l:'coffees',n:Math.round(total10/6.50),sub:'@ $6.50 each'},
+        {e:'🍺',l:'pints',n:Math.round(total10/12),sub:'@ $12 pub price'}
+      ];
+    } else if(total10 < 8000){
+      headerText='Over 10 years, your savings could cover:';
+      items=[
+        {e:'✈️',l:'international flights',n:Math.round(total10/900),sub:'return to Bali/Fiji'},
+        {e:'🏕️',l:'family getaways',n:Math.round(total10/600),sub:'weekend retreats'}
+      ];
+    } else if(total10 < 18000){
+      headerText='Over 10 years, your savings could fund:';
+      items=[
+        {e:'✈️',l:'overseas holidays',n:Math.round(total10/2500),sub:'Europe/USA trip'},
+        {e:'💻',l:'new laptops',n:Math.round(total10/1800),sub:'premium model'}
+      ];
+    } else if(total10 < 35000){
+      headerText='Over 10 years, your savings could deliver:';
+      items=[
+        {e:'🚗',l:'car deposit',n:1,sub:'$'+total10.toLocaleString()+' toward a new car'},
+        {e:'🏠',l:'kitchen reno',n:1,sub:'full kitchen upgrade'}
+      ];
+    } else {
+      headerText='Over 10 years, your savings could buy:';
+      items=[
+        {e:'🚗',l:'new car outright',n:Math.floor(total10/30000),sub:'$30k family vehicle'},
+        {e:'🌏',l:'annual holidays',n:10,sub:'every year for 10 yrs'}
+      ];
+    }
+  }
+
+  title.innerText = headerText;
+  content.innerHTML = items.map(it=>`
+    <div style="flex:1;min-width:100px;max-width:140px;background:var(--surface3);border:1px solid var(--border2);border-radius:12px;padding:12px 8px;text-align:center;">
+      <div style="font-size:26px;margin-bottom:4px;">${it.e}</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;color:${isPositive?'var(--green)':'var(--text-2)'};letter-spacing:-0.5px;">${it.n>1?'×'+it.n:it.n===1?'✓':it.n}</div>
+      <div style="font-size:10px;font-weight:600;color:var(--text-2);margin-top:3px;">${it.l}</div>
+      <div style="font-size:8px;color:var(--text-3);margin-top:2px;">${it.sub}</div>
+    </div>
+  `).join('');
+}
+
+// ── PROTECTION ──
+function vReveal(){
+  const wL=globalKw*4.2*0.35*14;
+  document.getElementById('vWaitLoss').innerText='Value of 2-week production window: $'+Math.round(wL).toLocaleString();
+  const total=2050+wL;
+  document.getElementById('vTotalRisk').innerText='$'+Math.round(total).toLocaleString();
+  document.getElementById('analysisResult').style.display='block';
+}
+
+// ── FINALISATION ──
+function handleYes(){
+  document.getElementById('initialState').style.display='none';
+  document.getElementById('rejectionArea').style.display='none';
+  document.getElementById('successArea').style.display='block';
+  const gain=document.getElementById('ebGain').innerText;
+  const name=document.getElementById('customerName').value.trim();
+  const g=name?`${name}, congratulations`:'Congratulations';
+  document.getElementById('congratsMsg').innerText=`${g} on taking this step toward energy independence. Your home is about to become a smarter, more valuable asset — with ${gain} added to your property value from day one. Welcome to the Best Solar & Batteries family.`;
+}
+function handleNo(){document.getElementById('initialState').style.display='none';document.getElementById('rejectionArea').style.display='block';}
+function triggerReport(){buildPdfData('confirmed');downloadPDF();}
+function goBackToInitial(){
+  document.getElementById('initialState').style.display='block';
+  document.getElementById('initialButtons').style.display='grid';
+  document.getElementById('rejectionArea').style.display='none';
+  document.getElementById('successArea').style.display='none';
+  document.querySelectorAll('.rebuttal-box').forEach(b=>b.style.display='none');
+}
+function showRebuttal(id){document.querySelectorAll('.rebuttal-box').forEach(b=>b.style.display='none');document.getElementById(id).style.display='block';}
+function handleSleep(){document.getElementById('sleepMsg').style.display='block';document.getElementById('sleepBtn').style.display='none';}
+
+// ── PYLON MODAL ──
+function openPylonModal(mode){
+  buildPdfData(mode);
+  const name=document.getElementById('customerName').value.trim()||'Customer';
+  const price=document.getElementById('netPrice').innerText;
+  const weekly=document.getElementById('weekPayment').innerText;
+  const sIdx=document.getElementById('sysSize').value;
+  const s=SOLAR[sIdx];
+  const sys=s?`${s.p} panels · ${s.kw} kW`:'—';
+  const brand={sig:'SigEnergy',goodwe:'GoodWe',alpha:'Alpha ESS'}[document.getElementById('bat').value]||'—';
+  const batSz=document.getElementById('batSize').value;
+  const now=new Date().toLocaleDateString('en-AU',{day:'2-digit',month:'short',year:'numeric'});
+  const isConf=mode==='confirmed';
+  document.getElementById('pylonModalIcon').innerText=isConf?'📋':'🔒';
+  document.getElementById('pylonModalTitle').innerText=isConf?'Proposal Ready':'Price Hold — Action Required';
+  document.getElementById('pylonModalSub').innerText=isConf?'Customer confirmed. Draft the Pylon proposal using the details below.':'Customer reviewing. Lock this price in Pylon before the 48-hour window closes.';
+  document.getElementById('pylonModalDetails').innerHTML=`
+    <div class="modal-row"><span class="modal-row-lbl">Customer</span><span class="modal-row-val">${name}</span></div>
+    <div class="modal-row"><span class="modal-row-lbl">Date</span><span class="modal-row-val">${now}</span></div>
+    <div class="modal-row"><span class="modal-row-lbl">System</span><span class="modal-row-val">${sys}</span></div>
+    <div class="modal-row"><span class="modal-row-lbl">Battery</span><span class="modal-row-val">${batSz} kWh · ${brand}</span></div>
+    <div class="modal-row"><span class="modal-row-lbl">Net Price</span><span class="modal-row-val" style="color:var(--green);font-family:'Space Grotesk',sans-serif;font-size:18px;">${price}</span></div>
+    <div class="modal-row"><span class="modal-row-lbl">Weekly Repayment</span><span class="modal-row-val">${weekly}</span></div>
+  `;
+  document.getElementById('pylonModal').classList.add('open');
+}
+function closePylonModal(){document.getElementById('pylonModal').classList.remove('open');}
+
+// ── DOWNLOAD ──
+// ── DOWNLOAD / PDF ──
+function buildPdfData(mode){
+  const name=document.getElementById('customerName').value.trim()||'Customer';
+  const dateStr=new Date().toLocaleDateString('en-AU',{day:'2-digit',month:'long',year:'numeric'});
+  const dateFile=new Date().toLocaleDateString('en-AU').replace(/\//g,'-');
+  const sIdx=document.getElementById('sysSize').value;
+  const s=SOLAR[sIdx];
+  const sysKw=s?s.kw+' kW':'—';
+  const sysPanels=s?s.p+' panels':'—';
+  const batBrandKey=document.getElementById('bat').value;
+  const batBrand={sig:'SigEnergy',goodwe:'GoodWe',alpha:'Alpha ESS'}[batBrandKey]||'—';
+  const batSize=document.getElementById('batSize').value||'—';
+  const invSize=document.getElementById('invSize').value||'—';
+  const phase=document.getElementById('phase').value==='1'?'Single Phase':'Three Phase';
+  const pnlTypeVal=parseFloat(document.getElementById('pnlType').value)||0;
+  const pnlLabel=pnlTypeVal===0?'Standard':'Premium';
+  const bookPrice=document.getElementById('bookPrice').innerText;
+  const netPrice=document.getElementById('netPrice').innerText;
+  const weekly=document.getElementById('weekPayment').innerText;
+  const monthlyBill=document.getElementById('mBillSim').innerText;
+  const weekNow=document.getElementById('nowWeek').innerText;
+  const weekSolar=document.getElementById('futureWeek').innerText;
+  const weekYear6=document.getElementById('year6Week').innerText;
+  const yr6SaveEl=document.getElementById('year6SaveAmt');
+  const yr6Save=yr6SaveEl&&yr6SaveEl.innerText?yr6SaveEl.innerText:'—';
+  const homeVal=document.getElementById('valToday').innerText;
+  const homeAfter=document.getElementById('valAfter').innerText;
+  const equityGain=document.getElementById('ebGain').innerText;
+  const yearlyBill=document.getElementById('yearlyBill').value?'$'+parseFloat(document.getElementById('yearlyBill').value).toLocaleString():'—';
+  const interestRate=document.getElementById('interestRate').value||'0';
+  const loanTermWeeks=parseInt(document.getElementById('loanTerm').value)||260;
+  const loanTermLabel={104:'2 years',156:'3 years',260:'5 years',364:'7 years',520:'10 years'}[loanTermWeeks]||(Math.round(loanTermWeeks/52)+' years');
+  const loanTermYrs=Math.round(loanTermWeeks/52);
+  const nextYrPdf=loanTermYrs+1;
+  const yrRangeLabel=`Years 1–${loanTermYrs}`;
+  const postTermLabel=`Year ${nextYrPdf}+`;
+  const fromYrLabel=`From Year ${nextYrPdf} — Fully Paid Off`;
+  const totalRep=window._totalRepayable||'—';
+  const totalInt=window._totalInterest||'—';
+  const simUsage=document.getElementById('simUsage').value||'—';
+  const mSolarEl=document.getElementById('mSolarSim');
+  const mBatEl=document.getElementById('mBatSim');
+  const mExportEl=document.getElementById('mExportSim');
+  const simSolar=mSolarEl?mSolarEl.innerText:'—';
+  const simBat=mBatEl?mBatEl.innerText:'—';
+  const simExport=mExportEl?mExportEl.innerText:'—';
+  const discItems=[];
+  ['dcLabel','epiLabel','flatLabel','signLabel'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el&&el.style.display!=='none'&&el.innerText.trim()) discItems.push(el.innerText.trim());
+  });
+  const isConf=mode==='confirmed';
+  const statusTitle=isConf?'Agreement Confirmed':'Price Held — 48 Hours';
+  const statusDesc=isConf?'Customer has confirmed and is proceeding to a formal proposal.':'Customer is reviewing. Price locked for 48 hours. No deposit required.';
+  const logoUrl='https://cdn.prod.website-files.com/6350d1746065cf3df6e74753/6697883fff41529e4d7a0c18_bestsolarandbatteries-southaustralia-logo.png';
+  const logoWhiteUrl='https://cdn.prod.website-files.com/6350d1746065cf3df6e74753/6698c494b704288b1af75a2d_bestsolarandbatteries-southaustralia-logo-white.avif';
+  const discHtml=discItems.length?discItems.map(d=>`<div style="font-size:11px;color:#00a86b;padding:5px 0;border-bottom:1px solid rgba(0,168,107,0.1);">&#10003; ${d}</div>`).join(''):'<div style="font-size:11px;color:#9aabbf;">No additional discounts applied</div>';
+  const weekSolarNum=parseFloat((weekSolar||'').replace(/[$,]/g,''))||0;
+  const weekYear6Num=parseFloat((weekYear6||'').replace(/[$,]/g,''))||0;
+  const annualSolar=weekSolarNum?'$'+(weekSolarNum*52).toFixed(0):'—';
+  const annualYear6=weekYear6Num?'$'+(weekYear6Num*52).toFixed(0):'—';
+
+  const html=`<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Best Solar &amp; Batteries — ${name} — Solar Proposal</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Geist+Mono:wght@400;700&family=Geist:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',Arial,sans-serif;background:#eef0f3;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+.page{width:210mm;min-height:297mm;margin:0 auto 0;background:#fff;position:relative;overflow:hidden;}
+@media screen{.page{box-shadow:0 6px 40px rgba(0,0,0,0.13);margin:24px auto;}}
+@media print{body{background:#fff;}.page{width:100%;margin:0;box-shadow:none;page-break-after:always;}.page:last-child{page-break-after:auto;}}
+/* COVER */
+.cover{background:linear-gradient(155deg,#050c1a 0%,#0a1e36 55%,#082e1c 100%);color:#fff;min-height:297mm;display:flex;flex-direction:column;}
+.cover-header{padding:28px 36px 22px;border-bottom:1px solid rgba(255,255,255,0.07);display:flex;justify-content:space-between;align-items:center;}
+.cover-logo img{height:40px;width:auto;object-fit:contain;}
+.cover-badge{background:rgba(0,214,143,0.12);border:1px solid rgba(0,214,143,0.3);border-radius:20px;padding:5px 13px;font-size:9px;font-weight:700;color:#00d68f;letter-spacing:1.5px;text-transform:uppercase;}
+.cover-hero{flex:1;padding:52px 36px 36px;}
+.cover-eyebrow{font-size:9px;font-weight:700;letter-spacing:3px;color:#00d68f;text-transform:uppercase;margin-bottom:16px;}
+.cover-h1{font-family:'Space Grotesk',sans-serif;font-size:44px;font-weight:700;line-height:1.08;color:#fff;margin-bottom:12px;}
+.cover-h1 em{color:#00d68f;font-style:normal;}
+.cover-tagline{font-size:14px;color:rgba(255,255,255,0.45);margin-bottom:44px;line-height:1.65;}
+.cust-box{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.09);border-radius:14px;padding:22px 26px;margin-bottom:28px;max-width:480px;}
+.cust-prepared{font-size:9px;font-weight:700;letter-spacing:2px;color:rgba(255,255,255,0.35);text-transform:uppercase;margin-bottom:8px;}
+.cust-name{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:#fff;margin-bottom:14px;}
+.cust-meta{display:flex;gap:24px;flex-wrap:wrap;}
+.cust-meta-item{font-size:10px;color:rgba(255,255,255,0.4);}
+.cust-meta-item strong{color:rgba(255,255,255,0.8);display:block;font-size:12px;margin-top:2px;}
+.cover-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:480px;}
+.kpi{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:16px 14px;text-align:center;}
+.kpi-num{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;color:#00d68f;line-height:1;}
+.kpi-lbl{font-size:8px;color:rgba(255,255,255,0.35);letter-spacing:1px;text-transform:uppercase;margin-top:6px;}
+.cover-foot{padding:20px 36px;border-top:1px solid rgba(255,255,255,0.06);display:flex;justify-content:space-between;font-size:8px;color:rgba(255,255,255,0.2);letter-spacing:.8px;text-transform:uppercase;}
+/* INNER PAGES */
+.inner{background:#fff;color:#1a2030;min-height:297mm;display:flex;flex-direction:column;}
+.pg-header{background:#060e1c;padding:16px 36px;display:flex;justify-content:space-between;align-items:center;}
+.pg-header img{height:28px;width:auto;object-fit:contain;}
+.pg-header-info{font-size:8px;color:rgba(255,255,255,0.3);text-align:right;line-height:1.9;letter-spacing:.4px;}
+.pg-body{flex:1;padding:32px 36px;}
+.pg-foot{background:#f8f9fb;border-top:1px solid #e8ecf2;padding:12px 36px;display:flex;justify-content:space-between;font-size:8px;color:#b8c4d0;letter-spacing:.5px;}
+.pg-title{font-family:'Space Grotesk',sans-serif;font-size:21px;font-weight:700;color:#060e1c;margin-bottom:4px;}
+.pg-desc{font-size:11px;color:#6b7c93;line-height:1.65;margin-bottom:20px;}
+.rule{height:2px;background:linear-gradient(90deg,#00a86b,rgba(0,168,107,0.08));border-radius:2px;margin-bottom:22px;}
+.sec{margin-bottom:22px;}
+.sec-lbl{font-size:8px;font-weight:700;letter-spacing:2px;color:#00a86b;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.sec-lbl::after{content:'';flex:1;height:1px;background:#e8ecf2;}
+/* PRICE HERO BLOCK */
+.price-block{background:linear-gradient(140deg,#060e1c,#0c1e3a);border-radius:14px;padding:26px 30px;text-align:center;color:#fff;margin-bottom:20px;}
+.pb-std{font-size:12px;color:rgba(255,255,255,0.35);text-decoration:line-through;margin-bottom:4px;}
+.pb-price{font-family:'Space Grotesk',sans-serif;font-size:56px;font-weight:700;color:#00d68f;letter-spacing:-2px;line-height:1;}
+.pb-weekly{font-size:13px;color:rgba(255,255,255,0.45);margin-top:8px;}
+.pb-rate{font-size:10px;color:rgba(255,255,255,0.25);margin-top:3px;}
+.pb-discs{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.07);}
+/* CELLS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;}
+.cell{background:#f5f8fb;border:1px solid #e4eaf2;border-radius:11px;padding:13px 15px;}
+.cell.gr{background:rgba(0,168,107,0.06);border-color:rgba(0,168,107,0.22);}
+.cell.am{background:rgba(230,140,0,0.05);border-color:rgba(230,140,0,0.22);}
+.cell.dk{background:#060e1c;border-color:#060e1c;}
+.cl{font-size:8px;font-weight:700;letter-spacing:1.2px;color:#9aafc4;text-transform:uppercase;margin-bottom:5px;}
+.cell.dk .cl{color:rgba(255,255,255,0.3);}
+.cv{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:#1a2030;line-height:1.1;}
+.cv.g{color:#00a86b;}.cv.r{color:#d63031;}.cv.w{color:#fff;}.cv.a{color:#e68c00;}
+.cs{font-size:9px;color:#9aafc4;margin-top:3px;}
+.cell.dk .cs{color:rgba(255,255,255,0.25);}
+/* ROW LIST */
+.rows{border:1px solid #e4eaf2;border-radius:11px;overflow:hidden;}
+.row{display:flex;justify-content:space-between;align-items:center;padding:11px 15px;border-bottom:1px solid #f0f4f8;font-size:12px;}
+.row:last-child{border-bottom:none;}
+.row:nth-child(even){background:#fafbfc;}
+.r-lbl{color:#5a6a7e;font-weight:500;}
+.r-val{font-weight:700;color:#1a2030;}
+.r-val.g{color:#00a86b;}.r-val.r{color:#d63031;}.r-val.dim{color:#b0bec8;font-size:11px;font-weight:500;}
+/* COMPARE TABLE */
+.ctable{border-radius:11px;overflow:hidden;border:1px solid #e4eaf2;}
+.ct-head{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;background:#060e1c;padding:11px 15px;}
+.ct-head span{font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,0.35);}
+.ct-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;padding:12px 15px;border-bottom:1px solid #f0f4f8;align-items:center;}
+.ct-row:last-child{border-bottom:none;}
+.ct-row.alt{background:#fafbfc;}
+.ct-row.hi{background:rgba(0,168,107,0.04);}
+.ct-lbl{font-size:11px;color:#5a6a7e;font-weight:500;}
+.ct-lbl.bold{font-weight:700;color:#1a2030;}
+.ct-val{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;color:#1a2030;}
+.ct-val.g{color:#00a86b;}.ct-val.r{color:#d63031;}.ct-val.dim{color:#b8c4d0;font-weight:500;font-size:11px;}
+/* SAVINGS HERO */
+.save-hero{background:linear-gradient(135deg,#00a86b,#00d68f);border-radius:14px;padding:22px 28px;color:#fff;display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.sh-num{font-family:'Space Grotesk',sans-serif;font-size:44px;font-weight:700;letter-spacing:-1px;line-height:1;}
+.sh-sub{font-size:10px;opacity:.65;margin-top:5px;}
+.sh-label{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;opacity:.7;margin-bottom:6px;}
+/* PROTECT */
+.pi{display:flex;gap:14px;padding:15px;border-bottom:1px solid #f0f4f8;}
+.pi:last-child{border-bottom:none;}
+.pi-ico{width:38px;height:38px;background:#f0f7f4;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.pi-body .pi-t{font-size:12px;font-weight:700;color:#1a2030;margin-bottom:4px;}
+.pi-body .pi-d{font-size:10px;color:#6b7c93;line-height:1.65;}
+.pi-body .pi-v{font-size:10px;font-weight:700;color:#00a86b;margin-top:5px;}
+/* DISCLAIMER */
+.disc{background:#f5f8fb;border-radius:9px;padding:14px;font-size:8.5px;color:#9aafc4;line-height:1.75;margin-top:20px;}
+</style>
+</head>
+<body>
+
+<!-- PAGE 1: COVER -->
+<div class="page">
+<div class="cover">
+  <div class="cover-header">
+    <div class="cover-logo"><img src="${logoWhiteUrl}" alt="Best Solar &amp; Batteries" onerror="this.outerHTML='<span style=font-family:Space+Grotesk,sans-serif;font-size:15px;font-weight:700;color:#fff;>Best Solar &amp; Batteries</span>'"></div>
+    <div class="cover-badge">${isConf?'Confirmed':'Price Hold Active'}</div>
+  </div>
+  <div class="cover-hero">
+    <div class="cover-eyebrow">Solar Proposal &middot; ${dateStr}</div>
+    <div class="cover-h1">Your personalised<br>solar <em>energy proposal</em></div>
+    <div class="cover-tagline">Prepared exclusively for you by Best Solar &amp; Batteries.<br>South Australia's #1 rated battery installer.</div>
+    <div class="cust-box">
+      <div class="cust-prepared">Prepared for</div>
+      <div class="cust-name">${name}</div>
+      <div class="cust-meta">
+        <div class="cust-meta-item">System Size<strong>${sysKw}</strong></div>
+        <div class="cust-meta-item">Battery Storage<strong>${batSize} kWh &middot; ${batBrand}</strong></div>
+        <div class="cust-meta-item">Net Investment<strong>${netPrice}</strong></div>
+      </div>
+    </div>
+    <div class="cover-kpis">
+      <div class="kpi"><div class="kpi-num">${sysKw}</div><div class="kpi-lbl">Solar Array</div></div>
+      <div class="kpi"><div class="kpi-num">${batSize}<span style="font-size:13px;">kWh</span></div><div class="kpi-lbl">Battery Storage</div></div>
+      <div class="kpi"><div class="kpi-num">${weekly.split(' ')[0]}</div><div class="kpi-lbl">Per Week</div></div>
+    </div>
+  </div>
+  <div class="cover-foot">
+    <span>Best Solar &amp; Batteries &middot; BLD 322297 &middot; South Australia</span>
+    <span>bestsolarandbatteries.com &middot; 1800 945 192</span>
+    <span>Page 1 of 4</span>
+  </div>
+</div>
+</div>
+
+<!-- PAGE 2: SYSTEM & PRICING -->
+<div class="page">
+<div class="inner">
+  <div class="pg-header">
+    <img src="${logoUrl}" alt="Best Solar &amp; Batteries" onerror="this.outerHTML='<span style=color:#00d68f;font-weight:700;font-size:12px;>Best Solar &amp; Batteries</span>'">
+    <div class="pg-header-info">${name} &middot; Solar Proposal &middot; ${dateStr}</div>
+  </div>
+  <div class="pg-body">
+    <div class="pg-title">System Configuration &amp; Pricing</div>
+    <div class="pg-desc">Your complete system design, investment summary, and applied discounts.</div>
+    <div class="rule"></div>
+    <div class="sec">
+      <div class="sec-lbl">System Overview</div>
+      <div class="g4" style="margin-bottom:12px;">
+        <div class="cell gr"><div class="cl">Solar Array</div><div class="cv g">${sysKw}</div><div class="cs">${sysPanels}</div></div>
+        <div class="cell gr"><div class="cl">Battery</div><div class="cv g">${batSize} kWh</div><div class="cs">${batBrand}</div></div>
+        <div class="cell"><div class="cl">Inverter</div><div class="cv">${invSize} kW</div><div class="cs">${phase}</div></div>
+        <div class="cell"><div class="cl">Panel Grade</div><div class="cv">${pnlLabel}</div><div class="cs">Tier 1 manufacturer</div></div>
+      </div>
+    </div>
+    <div class="price-block">
+      <div class="pb-std">${bookPrice} standard rate</div>
+      <div class="pb-price">${netPrice}</div>
+      <div class="pb-weekly">${weekly} &middot; finance repayment</div>
+      ${parseFloat(interestRate)>0?`<div class="pb-rate">${interestRate}% p.a. interest &middot; ${loanTermLabel}</div>`:''}
+      ${discItems.length?`<div class="pb-discs">${discHtml}</div>`:''}
+    </div>
+    <div class="sec">
+      <div class="sec-lbl">Finance Breakdown</div>
+      <div class="g3">
+        <div class="cell"><div class="cl">Net System Price</div><div class="cv">${netPrice}</div></div>
+        <div class="cell${parseFloat(interestRate)>0?' am':''}"><div class="cl">Total Interest</div><div class="cv a">${parseFloat(interestRate)>0?totalInt:'$0'}</div><div class="cs">${parseFloat(interestRate)>0?interestRate+'% p.a. &middot; '+loanTermLabel:'No interest applied'}</div></div>
+        <div class="cell gr"><div class="cl">Total Repayable</div><div class="cv g">${parseFloat(interestRate)>0?totalRep:netPrice}</div><div class="cs">over ${loanTermLabel}</div></div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sec-lbl">Applied Discounts &amp; Incentives</div>
+      <div class="rows">
+        ${discItems.length?discItems.map(d=>`<div class="row"><span class="r-lbl">${d.split(' \u2014 ')[0]||d}</span><span class="r-val g">${d.split(' \u2014 ')[1]||'Applied'}</span></div>`).join(''):'<div class="row"><span class="r-lbl" style="color:#b0bec8;">No additional discounts applied to this proposal</span><span class="r-val dim">&mdash;</span></div>'}
+      </div>
+    </div>
+  </div>
+  <div class="pg-foot"><span>Best Solar &amp; Batteries &middot; BLD 322297</span><span>${name} &middot; Solar Proposal</span><span>Page 2 of 4</span></div>
+</div>
+</div>
+
+<!-- PAGE 3: ENERGY & SAVINGS -->
+<div class="page">
+<div class="inner">
+  <div class="pg-header">
+    <img src="${logoUrl}" alt="Best Solar &amp; Batteries" onerror="this.outerHTML='<span style=color:#00d68f;font-weight:700;font-size:12px;>Best Solar &amp; Batteries</span>'">
+    <div class="pg-header-info">${name} &middot; Solar Proposal &middot; ${dateStr}</div>
+  </div>
+  <div class="pg-body">
+    <div class="pg-title">Energy Simulation &amp; Savings</div>
+    <div class="pg-desc">Based on your household usage profile and the system configured above, here is how your energy picture changes.</div>
+    <div class="rule"></div>
+    <div class="sec">
+      <div class="sec-lbl">Energy Simulation</div>
+      <div class="g4">
+        <div class="cell"><div class="cl">Daily Usage</div><div class="cv">${simUsage} kWh</div><div class="cs">Household input</div></div>
+        <div class="cell gr"><div class="cl">Solar Generated</div><div class="cv g">${simSolar}</div><div class="cs">Est. monthly</div></div>
+        <div class="cell gr"><div class="cl">Battery Stored</div><div class="cv g">${simBat}</div><div class="cs">Est. monthly</div></div>
+        <div class="cell"><div class="cl">Grid Export</div><div class="cv">${simExport}</div><div class="cs">Feed-in tariff</div></div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sec-lbl">Weekly Cost Comparison</div>
+      <div class="ctable">
+        <div class="ct-head"><span>Category</span><span>Current</span><span>${yrRangeLabel}</span><span>${postTermLabel}</span></div>
+        <div class="ct-row hi">
+          <div class="ct-lbl bold">Weekly outgoings</div>
+          <div class="ct-val r">${weekNow}</div>
+          <div class="ct-val g">${weekSolar}</div>
+          <div class="ct-val g">${weekYear6}</div>
+        </div>
+        <div class="ct-row alt">
+          <div class="ct-lbl">Annual outgoings</div>
+          <div class="ct-val r">${yearlyBill}</div>
+          <div class="ct-val g">${annualSolar}</div>
+          <div class="ct-val g">${annualYear6}</div>
+        </div>
+        <div class="ct-row hi">
+          <div class="ct-lbl">What&apos;s included</div>
+          <div class="ct-val dim">Grid bills only</div>
+          <div class="ct-val dim">Finance + bills</div>
+          <div class="ct-val dim">Bills only &#10003;</div>
+        </div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sec-lbl">${fromYrLabel}</div>
+      <div class="save-hero">
+        <div>
+          <div class="sh-label">Weekly saving vs today from year ${nextYrPdf}</div>
+          <div class="sh-num">${yr6Save} <span style="font-size:15px;opacity:.6;">/ week</span></div>
+          <div class="sh-sub">System fully paid off. Only your energy bills remain.</div>
+        </div>
+        <div style="font-size:52px;opacity:.25;">&#9728;</div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sec-lbl">Estimated Monthly Bill (With Solar)</div>
+      <div class="g2">
+        <div class="cell gr"><div class="cl">Est. Monthly Bill with Solar</div><div class="cv g">${monthlyBill}</div><div class="cs">Based on simulation</div></div>
+        <div class="cell"><div class="cl">Current Annual Bill</div><div class="cv">${yearlyBill}</div><div class="cs">Before solar</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="pg-foot"><span>Best Solar &amp; Batteries &middot; BLD 322297</span><span>${name} &middot; Solar Proposal</span><span>Page 3 of 4</span></div>
+</div>
+</div>
+
+<!-- PAGE 4: PROPERTY VALUE & PROTECTION -->
+<div class="page">
+<div class="inner">
+  <div class="pg-header">
+    <img src="${logoUrl}" alt="Best Solar &amp; Batteries" onerror="this.outerHTML='<span style=color:#00d68f;font-weight:700;font-size:12px;>Best Solar &amp; Batteries</span>'">
+    <div class="pg-header-info">${name} &middot; Solar Proposal &middot; ${dateStr}</div>
+  </div>
+  <div class="pg-body">
+    <div class="pg-title">Property Value &amp; Protection</div>
+    <div class="pg-desc">How your system adds lasting value to your property, and what sets Best Solar apart.</div>
+    <div class="rule"></div>
+    <div class="sec">
+      <div class="sec-lbl">Property Value Impact</div>
+      <div class="g3" style="margin-bottom:12px;">
+        <div class="cell"><div class="cl">Current Home Value</div><div class="cv">${homeVal}</div></div>
+        <div class="cell gr"><div class="cl">Projected Value with Solar</div><div class="cv g">${homeAfter}</div></div>
+        <div class="cell gr"><div class="cl">Estimated Asset Gain</div><div class="cv g">${equityGain}</div><div class="cs">Based on 20&times; annual savings</div></div>
+      </div>
+      <div style="background:#f5f8fb;border-radius:9px;padding:13px 15px;font-size:10px;color:#6b7c93;line-height:1.7;">
+        Property value uplift is estimated using the widely adopted 20&times; annual energy savings methodology. A well-performing solar system creates ongoing savings that capitalise directly into home value &mdash; making this both an energy asset and a financial one.
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sec-lbl">Smart Buyer Protection</div>
+      <div class="rows">
+        <div class="pi">
+          <div class="pi-ico">&#128295;</div>
+          <div class="pi-body">
+            <div class="pi-t">Ongoing Maintenance Cover <span style="font-size:10px;font-weight:400;color:#9aafc4;">(10-year warranty)</span></div>
+            <div class="pi-d">Most solar systems need 2&ndash;3 electrician visits over a decade at $700&ndash;$900 per call-out. Under your Best Solar agreement, those visits are fully covered.</div>
+            <div class="pi-v">Covered value: $1,400 &ndash; $2,700</div>
+          </div>
+        </div>
+        <div class="pi">
+          <div class="pi-ico">&#9201;</div>
+          <div class="pi-body">
+            <div class="pi-t">Fast-Track Installation &mdash; Energy from Day One</div>
+            <div class="pi-d">Best Solar's 2-week standard lead time vs. 4&ndash;8 weeks from most competitors. Every week your system isn't running, you're paying full grid rates.</div>
+            <div class="pi-v">Value of faster commissioning: meaningful from week one</div>
+          </div>
+        </div>
+        <div class="pi">
+          <div class="pi-ico">&#128203;</div>
+          <div class="pi-body">
+            <div class="pi-t">Dual-Licensed Installation Team</div>
+            <div class="pi-d">Best Solar holds both Builder and Electrical licences in-house &mdash; BLD 322297. Unlike competitors who subcontract, one team handles your entire installation and warranty.</div>
+            <div class="pi-v">&#10003; Included as standard &middot; BLD 322297</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sec-lbl">Why Best Solar &amp; Batteries</div>
+      <div class="g3">
+        <div class="cell gr" style="text-align:center;padding:16px 10px;"><div style="font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;color:#00a86b;">#1</div><div class="cs" style="font-size:9px;margin-top:4px;">Battery Installer SA</div></div>
+        <div class="cell gr" style="text-align:center;padding:16px 10px;"><div style="font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;color:#00a86b;">#2</div><div class="cs" style="font-size:9px;margin-top:4px;">Solar Installer SA</div></div>
+        <div class="cell gr" style="text-align:center;padding:16px 10px;"><div style="font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;color:#00a86b;">700+</div><div class="cs" style="font-size:9px;margin-top:4px;">5-Star Google Reviews</div></div>
+      </div>
+    </div>
+    <div class="disc">
+      This proposal is prepared for informational purposes and is based on the energy simulation parameters discussed during your consultation. Actual savings may vary depending on household usage patterns, network tariffs, weather conditions, and system performance. All pricing is subject to formal agreement and site inspection. Best Solar &amp; Batteries Pty Ltd &middot; BLD 322297 &middot; 265&ndash;267 Halifax St, Adelaide SA 5000 &middot; 1800 945 192 &middot; bestsolarandbatteries.com
+    </div>
+  </div>
+  <div class="pg-foot"><span>Best Solar &amp; Batteries &middot; BLD 322297 &middot; 1800 945 192</span><span>${name} &middot; Solar Proposal</span><span>Page 4 of 4</span></div>
+</div>
+</div>
+
+</body></html>`;
+
+  window._pdfHtml=html;
+  window._pdfName=name;
+  window._pdfDate=dateFile;
+}
+
+function downloadPDF(){
+  const btn=document.querySelector('.modal-primary');
+  if(!btn) return;
+  btn.innerText='Building…';btn.disabled=true;
+  const name=window._pdfName||document.getElementById('customerName').value.trim()||'Customer';
+  const dateStr=window._pdfDate||new Date().toLocaleDateString('en-AU').replace(/\//g,'-');
+  const html=window._pdfHtml||'';
+  if(!html){btn.innerText='Error — retry';btn.disabled=false;return;}
+  const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='BestSolar_Proposal_'+name.replace(/\s+/g,'_')+'_'+dateStr+'.html';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  btn.innerText='Downloaded!';
+  setTimeout(()=>{btn.innerText='Download Proposal';btn.disabled=false;closePylonModal();},2000);
+}
+
+// ── INIT ──
+recommend();
+populateSolar();
+syncInverters();
+// Init tab navigation after DOM ready
+window.addEventListener('load',()=>{
+  switchTab(0);
+});
+</script>
+</body>
+</html>
